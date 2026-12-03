@@ -229,3 +229,25 @@ proyecto, borrando la entrada del registro.
 | Angular | `angular/docs/security/accepted-advisories.md` | sin advisories aceptados |
 | React | `react/docs/security/accepted-advisories.md` | sin advisories aceptados |
 | Vue3 | `vue3/docs/security/accepted-advisories.md` | `extract-zip@2.0.1` (`GHSA-jmr9-qjv8-65gv`, `GHSA-7pqw-9j4j-h8q3`, dev-only) |
+
+---
+
+## 🔎 SCA: Syft + Grype (2026-11-30)
+
+Cobertura nueva sobre lo que se publica, no sólo sobre las dependencias declaradas:
+
+| Objetivo | SBOM (Syft) | Vulnerabilidades (Grype) | Gate |
+|---|---|---|---|
+| Repo backend (JAR) | `backend-sbom.cdx.json` | `sca.yml` | CRITICAL/HIGH con parche |
+| Repo angular/react/vue3 | `<repo>-sbom.cdx.json` | `sca.yml` | CRITICAL/HIGH con parche |
+| Imagen `spring-backend-tfg` | `spring-backend-tfg-image-sbom.cdx.json` | release + cron | CRITICAL/HIGH con parche |
+| Imágenes `frontend-*-tfg` (x3) | `frontend-<framework>-tfg-image-sbom.cdx.json` | release + cron | CRITICAL/HIGH con parche |
+| Imagen `postgres-tfg` | `postgres-tfg-image-sbom.cdx.json` | `db-image.yml` + cron | CRITICAL/HIGH con parche |
+
+- Imágenes base fijadas por digest; Dependabot (`docker`) las renueva.
+- Primera medición: `docs/security/sca-baseline.md` (documento **global del monorepo**, no por proyecto).
+- **Estado conocido:** Tomcat está fijado a 11.0.29 (`pom.xml`), que corrige los 2 `CRITICAL` y
+  6 `HIGH` que bloqueaban el gate. Queda aceptado `CVE-2026-133325` (`tomcat-embed-core` 11.0.29,
+  parche en 11.0.30 sin publicar), declarado en `.grype.yaml` y en
+  `backend/docs/security/accepted-advisories.md`; el sweep de advisories fallará en cuanto se
+  publique 11.0.30.
