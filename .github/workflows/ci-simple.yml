@@ -182,7 +182,7 @@ jobs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # Sin packageManager en la raiz del monorepo: version explicita (verificada en PR #15)
       with:
-        version: 10.17.1
+        version: 10.34.9
     
     - name: Install Angular Dependencies
       run: |
@@ -228,7 +228,7 @@ jobs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # Sin packageManager en la raiz del monorepo: version explicita (verificada en PR #15)
       with:
-        version: 10.17.1
+        version: 10.34.9
     
     - name: Install React Dependencies
       run: |
@@ -280,7 +280,7 @@ jobs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # Sin packageManager en la raiz del monorepo: version explicita (verificada en PR #15)
       with:
-        version: 10.17.1
+        version: 10.34.9
     
     - name: Install Vue3 Dependencies
       run: |
@@ -347,7 +347,7 @@ jobs:
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       # Sin packageManager en la raiz del monorepo: version explicita (verificada en PR #15)
       with:
-        version: 10.17.1
+        version: 10.34.9
     
     - name: Build Angular (pnpm)
       run: |
