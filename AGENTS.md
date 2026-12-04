@@ -61,6 +61,15 @@ Ejecuta un análisis de seguridad en todos los proyectos:
 ./scripts/security-audit.sh
 ```
 
+Además lanza la auditoría SCA (Syft + Grype) de cada submódulo con las versiones
+fijadas en su `.sca-tools.env`, y falla si Grype detecta CRITICAL/HIGH con parche:
+```bash
+./scripts/sca-audit.sh
+```
+Requiere `syft`, `grype` y `jq` en el `PATH`. Los scripts `security-check.sh` de
+cada proyecto usan además `osv-scanner` (versión fijada, `2.7.1`) si está
+instalado.
+
 ### Auditoría de Accesibilidad (pa11y)
 Ejecuta pa11y (WCAG2AA) en los 3 frontends y genera informes comparativos (advisory, no falla por hallazgos):
 ```bash
