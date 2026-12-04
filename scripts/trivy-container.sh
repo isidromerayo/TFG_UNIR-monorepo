@@ -24,6 +24,15 @@ if [ ! -f ".gitmodules" ]; then
     exit 1
 fi
 
+# Fuente única de versiones; no se usa :latest.
+if [ -f .security-tools.env ]; then
+    # shellcheck disable=SC1091
+    . ./.security-tools.env
+fi
+: "${TRIVY_VERSION:?TRIVY_VERSION no definido (.security-tools.env)}"
+: "${TRIVY_DIGEST:?TRIVY_DIGEST no definido (.security-tools.env)}"
+TRIVY_IMAGE="docker.io/aquasec/trivy:${TRIVY_VERSION}@${TRIVY_DIGEST}"
+
 # Función para mostrar ayuda
 show_help() {
     echo "Uso: $0 [OPCIONES] [DIRECTORIO]"
@@ -95,7 +104,7 @@ case $FORMAT in
 esac
 
 # Construir comando Trivy
-TRIVY_CMD="$CONTAINER_CMD run --rm -v $(pwd):/workspace docker.io/aquasec/trivy:latest fs"
+TRIVY_CMD="$CONTAINER_CMD run --rm -v $(pwd):/workspace ${TRIVY_IMAGE} fs"
 TRIVY_CMD="$TRIVY_CMD --format $FORMAT"
 
 if [ -n "$OUTPUT" ]; then
@@ -120,8 +129,8 @@ fi
 echo ""
 
 # Descargar imagen si no existe
-echo "📦 Verificando imagen docker.io/aquasec/trivy:latest..."
-$CONTAINER_CMD pull docker.io/aquasec/trivy:latest
+echo "📦 Verificando imagen ${TRIVY_IMAGE}..."
+$CONTAINER_CMD pull "$TRIVY_IMAGE"
 
 echo ""
 echo "🚀 Ejecutando Trivy..."
@@ -159,4 +168,4 @@ echo "  # Escanear archivo JAR específico:"
 echo "  $0 -f table backend/target/backend.jar"
 echo ""
 echo "🐙 Usando Podman (recomendado para seguridad):"
-echo "  podman run --rm -v \$(pwd):/workspace docker.io/aquasec/trivy:latest fs /workspace/backend"
+echo "  podman run --rm -v \$(pwd):/workspace ${TRIVY_IMAGE} fs /workspace/backend"

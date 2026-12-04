@@ -79,6 +79,59 @@ check_sca_versions() {
   return "$drift"
 }
 
+check_security_tools() {
+  local dir="$1" drift=0 tver tdig osv lv lov
+
+  if [ ! -f "$ROOT/.security-tools.env" ]; then
+    echo "   ❌ Falta .security-tools.env en la raíz del monorepo."
+    return 1
+  fi
+  # shellcheck disable=SC1090
+  ( . "$ROOT/.security-tools.env"
+    printf '%s\n%s\n%s\n' "${TRIVY_VERSION:-}" "${TRIVY_DIGEST:-}" "${OSV_VERSION:-}" ) > /tmp/sca-tools-vars.$$
+  { read -r tver; read -r tdig; read -r osv; } < /tmp/sca-tools-vars.$$
+  rm -f /tmp/sca-tools-vars.$$
+
+  if [ -z "$tver" ] || [ -z "$tdig" ] || [ -z "$osv" ]; then
+    echo "   ❌ .security-tools.env incompleto (TRIVY_VERSION/TRIVY_DIGEST/OSV_VERSION)."
+    return 1
+  fi
+
+  if ! grep -q "aquasec/trivy:${tver}@${tdig}" "$ROOT/.github/workflows/trivy.dockerfile"; then
+    echo "   ❌ trivy.dockerfile no usa trivy ${tver}@${tdig}."
+    drift=1
+  fi
+
+  if grep -rqs "aquasecurity/trivy-action" "$dir/.github/workflows"; then
+    if ! grep -rh "version:" "$dir/.github/workflows" | grep -q "v${tver}"; then
+      echo "   ❌ Los workflows de $dir no fijan version: v${tver}."
+      drift=1
+    fi
+  else
+    echo "   ❌ $dir no tiene job de Trivy (aquasecurity/trivy-action)."
+    drift=1
+  fi
+
+  if ! grep -rqs "osv-scanner-action.*# v${osv}" "$dir/.github/workflows"; then
+    echo "   ❌ El pin de osv-scanner-action no es v${osv}."
+    drift=1
+  fi
+
+  if command -v trivy >/dev/null 2>&1; then
+    lv="$(trivy --version 2>/dev/null | awk '/^Version:/{print $2; exit}')"
+    [ "$lv" = "$tver" ] || echo "   ⚠️  trivy local $lv ≠ $tver (aviso, no falla)."
+  fi
+  if command -v osv-scanner >/dev/null 2>&1; then
+    lov="$(osv-scanner --version 2>/dev/null | sed -n 's/^osv-scanner version: //p')"
+    [ "$lov" = "$osv" ] || echo "   ⚠️  osv-scanner local $lov ≠ $osv (aviso, no falla)."
+  fi
+
+  if [ "$drift" -eq 0 ]; then
+    echo "   ✅ Trivy ${tver} y OSV ${osv} fijados en dockerfile y workflows."
+  fi
+  return "$drift"
+}
+
 for module in "${SUBMODULES[@]}"; do
   echo "===== $module ====="
   dir="$ROOT/$module"
@@ -96,6 +149,11 @@ for module in "${SUBMODULES[@]}"; do
     FAILS=$((FAILS + 1))
     echo
     continue
+  fi
+
+  if ! check_security_tools "$dir"; then
+    echo "   ❌ $module: Trivy/OSV no están alineados con .security-tools.env."
+    FAILS=$((FAILS + 1))
   fi
 
   CHECKED=$((CHECKED + 1))

@@ -70,6 +70,10 @@ Requiere `syft`, `grype` y `jq` en el `PATH`. Los scripts `security-check.sh` de
 cada proyecto usan además `osv-scanner` (versión fijada, `2.7.1`) si está
 instalado.
 
+Las versiones de Trivy y OSV viven en `.security-tools.env` (fuente única para
+CI y scripts locales). `.security-tools.env`, `trivy.dockerfile` y los workflows
+de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
+
 ### Auditoría de Accesibilidad (pa11y)
 Ejecuta pa11y (WCAG2AA) en los 3 frontends y genera informes comparativos (advisory, no falla por hallazgos):
 ```bash

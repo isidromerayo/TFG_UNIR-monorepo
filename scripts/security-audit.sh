@@ -10,6 +10,16 @@ if [ ! -f ".gitmodules" ]; then
     exit 1
 fi
 
+# Fuente única de versiones (Trivy/OSV). La usan este script, trivy-container.sh
+# y el dockerfile de CI; ver .security-tools.env.
+if [ -f .security-tools.env ]; then
+    # shellcheck disable=SC1091
+    . ./.security-tools.env
+fi
+: "${TRIVY_VERSION:?TRIVY_VERSION no definido (.security-tools.env)}"
+: "${TRIVY_DIGEST:?TRIVY_DIGEST no definido (.security-tools.env)}"
+TRIVY_IMAGE="docker.io/aquasec/trivy:${TRIVY_VERSION}@${TRIVY_DIGEST}"
+
 # Verificar si Podman o Docker están disponibles
 USE_CONTAINER=false
 CONTAINER_CMD=""
@@ -18,17 +28,17 @@ CONTAINER_CMD=""
 TRIVY_FAILED=0
 
 if command -v podman &> /dev/null; then
-    echo "🐙 Podman detectado - usando imagen aquasec/trivy"
+    echo "🐙 Podman detectado - usando imagen aquasec/trivy ${TRIVY_VERSION}"
     USE_CONTAINER=true
     CONTAINER_CMD="podman"
     # Descargar la imagen de Trivy
-    podman pull docker.io/aquasec/trivy:latest
+    podman pull "$TRIVY_IMAGE"
 elif command -v docker &> /dev/null; then
-    echo "🐳 Docker detectado - usando imagen aquasec/trivy"
+    echo "🐳 Docker detectado - usando imagen aquasec/trivy ${TRIVY_VERSION}"
     USE_CONTAINER=true
     CONTAINER_CMD="docker"
     # Descargar la imagen de Trivy
-    docker pull aquasec/trivy:latest
+    docker pull "$TRIVY_IMAGE"
 elif command -v trivy &> /dev/null; then
     echo "🔍 Trivy local detectado"
     USE_CONTAINER=false
@@ -68,7 +78,7 @@ run_trivy() {
         if ! $CONTAINER_CMD run --rm -v "$(pwd)":/workspace \
             -v "$(pwd)/../security-reports:/reports" \
             -v "$HOME/.m2:/root/.m2:ro" \
-            docker.io/aquasec/trivy:latest fs --offline-scan --format "$format" $template_arg --output "/reports/$out_name" "/workspace/$target"; then
+            "$TRIVY_IMAGE" fs --offline-scan --format "$format" $template_arg --output "/reports/$out_name" "/workspace/$target"; then
             echo "❌ Trivy falló escaneando $(pwd) ($format)." >&2
             TRIVY_FAILED=1
         fi
