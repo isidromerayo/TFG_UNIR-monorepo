@@ -56,10 +56,10 @@ Las actualizaciones de versiones MUST mantener inalterados los jobs, pasos, arte
 
 #### Scenario: Sin cambios de versión de pnpm
 - **WHEN** los jobs de frontend ejecutan la instalación con `pnpm/action-setup` actualizado
-- **THEN** se usa pnpm `10.17.1`, en coherencia con el campo `packageManager` de los `package.json` de cada frontend (la acción corre en la raíz del monorepo, que carece de `packageManager`, por lo que la versión se declara explícitamente en el workflow), y `pnpm install --frozen-lockfile` tiene éxito
+- **THEN** se usa pnpm `10.34.9`, en coherencia con el campo `packageManager` de los `package.json` de cada frontend (la acción corre en la raíz del monorepo, que carece de `packageManager`, por lo que la versión se declara explícitamente en el workflow), y `pnpm install --frozen-lockfile` tiene éxito
 
 ### Requirement: Homogeneidad de runtime entre repositorios
-Los workflows de todos los repositorios MUST usar runtimes consistentes: la compilación y el análisis del backend, incluido el job correspondiente del monorepo, MUST usar JDK 21; los frontends MUST usar Node 24.23.0 (LTS Krypton); y pnpm MUST ser `10.17.1`, declarado explícitamente o resuelto desde el campo `packageManager`.
+Los workflows de todos los repositorios MUST usar runtimes consistentes: la compilación y el análisis del backend, incluido el job correspondiente del monorepo, MUST usar JDK 21; los frontends MUST usar Node 24.23.0 (LTS Krypton); y pnpm MUST ser `10.34.9`, declarado explícitamente o resuelto desde el campo `packageManager`.
 
 #### Scenario: JDK del backend en el monorepo
 - **WHEN** el workflow `ci-simple.yml` del monorepo prepara la compilación del backend
@@ -71,7 +71,7 @@ Los workflows de todos los repositorios MUST usar runtimes consistentes: la comp
 
 #### Scenario: Versión de pnpm en los frontends
 - **WHEN** los jobs de angular, react y vue3 instalan dependencias
-- **THEN** se usa pnpm `10.17.1` y `pnpm install --frozen-lockfile` tiene éxito
+- **THEN** se usa pnpm `10.34.9` y `pnpm install --frozen-lockfile` tiene éxito
 
 ### Requirement: Equivalencia de CI entre los tres frontends
 Los repositorios angular, react y vue3 MUST usar el mismo conjunto de acciones con versiones alineadas en sus workflows equivalentes (`node.js`, `tests`, `security`, `sca`, `codeql`), de modo que las diferencias de CI no sesguen la comparación entre frameworks.
