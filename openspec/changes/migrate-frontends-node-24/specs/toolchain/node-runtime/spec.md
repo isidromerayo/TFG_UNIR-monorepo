@@ -28,19 +28,23 @@ Cada repositorio frontend MUST incluir un `.nvmrc` con `24.23.0` y declarar `eng
 - **WHEN** se lee el campo `engines` de los `package.json` de angular, react y vue3
 - **THEN** los tres declaran `node: ">=24.23.0 <25"`
 
+### Requirement: La migración de runtime no altera las dependencias
+El cambio de runtime MUST limitarse a la declaración de la versión: MUST NOT modificar dependencias ni `pnpm-lock.yaml`, y MUST mantener intactos los `overrides` y `allowBuilds` que cada repositorio usa para su hardening de seguridad.
+
+#### Scenario: Lockfile intacto
+- **WHEN** se ejecuta `pnpm install --frozen-lockfile` tras los cambios en un frontend
+- **THEN** la instalación tiene éxito y `git diff pnpm-lock.yaml` no muestra cambios
+
+#### Scenario: Overrides preservados
+- **WHEN** se comparan `pnpm-workspace.yaml` y el bloque `pnpm` del `package.json` antes y después del change
+- **THEN** `overrides`, `allowBuilds` y `packageManager` (`pnpm@10.17.1`) quedan sin cambios
+
 ### Requirement: Documentación alineada con el runtime
-La documentación de cada repositorio (README, AGENTS, CONTRIBUTING y `AGENTS.md` raíz) MUST indicar Node 24.23.0 como versión soportada y MUST NOT presentar Node 22 como requisito vigente.
+La documentación de cada repositorio (README, AGENTS, CONTRIBUTING y guía raíz) MUST indicar Node 24.23.0 como versión soportada y MUST NOT presentar Node 22 como requisito vigente.
 
 #### Scenario: Sin referencias obsoletas
 - **WHEN** se buscan menciones a `Node 22` o `22.x` en la documentación vigente de los frontends y del monorepo
 - **THEN** no queda ninguna referencia que indique Node 22 como versión de desarrollo o de CI
-
-### Requirement: Tipos de Node alineados al runtime
-Todo frontend que declare `@types/node` MUST fijarlo a la línea `^24.x`, coherente con el runtime soportado.
-
-#### Scenario: Tipos en react y vue3
-- **WHEN** se revisan las devDependencies de react y vue3
-- **THEN** `@types/node` está en `^24.x` y no en `25.x` ni `26.x`
 
 ### Requirement: Actualización coordinada de la versión
 Cuando se adopte un nuevo parche LTS de Node, la versión MUST actualizarse de forma coordinada en `.nvmrc`, `engines`, workflows y documentación de los cuatro repositorios en el mismo ciclo de cambio.
