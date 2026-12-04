@@ -36,7 +36,7 @@ check_sca_versions() {
       drift=1
     fi
   done < <(grep -rhE "^[[:space:]]*(SYFT|GRYPE)_VERSION: [0-9]" \
-             "$dir/.github/workflows" 2>/dev/null | awk '{print $1" "$2}' | sort -u)
+             "$dir/.github/workflows" 2>/dev/null | awk '{sub(/:$/, "", $1); print $1" "$2}' | sort -u)
 
   if [ "$drift" -eq 0 ]; then
     echo "   ✅ Versiones alineadas (.sca-tools.env = workflows): syft $syft, grype $grype"
@@ -78,7 +78,7 @@ for module in "${SUBMODULES[@]}"; do
       target="file:target/backend.jar"
     fi
 
-    syft "$target" -o cyclonedx-json -q > /tmp/sca-sbom-${module}.json 2>/dev/null || {
+    syft "$target" -o cyclonedx-json -q --exclude './node_modules/**' > /tmp/sca-sbom-${module}.json 2>/dev/null || {
       echo "❌ Syft no pudo generar el SBOM de $module."
       exit 1
     }

@@ -201,4 +201,18 @@ echo "  4. Ejecutar este análisis regularmente"
 echo "  5. Integrar Trivy en tu pipeline de CI/CD"
 
 echo ""
-echo "🎉 Análisis de seguridad con Trivy completado!"
+echo "🔎 Auditoría SCA (Syft + Grype)..."
+echo "==================================="
+SCA_EXIT=0
+if [ -x ./scripts/sca-audit.sh ]; then
+    ./scripts/sca-audit.sh || SCA_EXIT=$?
+else
+    echo "⚠️  scripts/sca-audit.sh no disponible; se omite la auditoría SCA."
+fi
+
+echo ""
+if [ "$SCA_EXIT" -ne 0 ]; then
+    echo "❌ Análisis de seguridad completado con fallos SCA (ver arriba)."
+    exit 1
+fi
+echo "🎉 Análisis de seguridad completado!"
