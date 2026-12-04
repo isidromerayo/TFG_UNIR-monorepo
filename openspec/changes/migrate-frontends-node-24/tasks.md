@@ -4,26 +4,26 @@
 
 ## 1. Entorno local
 
-- [ ] 1.1 Instalar Node 24.23.0 con nvm y fijarlo como default; verificar con `nvm exec 24.23.0 node -v` que devuelve `v24.23.0`
-- [ ] 1.2 Instalar `pnpm@10.17.1` bajo Node 24.23.0; verificar con `nvm exec 24.23.0 pnpm -v` que devuelve `10.17.1`
+- [x] 1.1 Instalar Node 24.23.0 con nvm y fijarlo como default; verificar con `nvm exec 24.23.0 node -v` que devuelve `v24.23.0`
+- [x] 1.2 Instalar `pnpm@10.17.1` bajo Node 24.23.0; verificar con `nvm exec 24.23.0 pnpm -v` que devuelve `10.17.1`
 
 ## 2. Vue3
 
 - [ ] 2.1 Crear rama `chore/node-24-lts` y añadir `.nvmrc` con `24.23.0`; verificar que `nvm use` en la raíz del repo selecciona `v24.23.0`
-- [ ] 2.2 Añadir `engines.node: ">=24.23.0 <25"` al `package.json` sin tocar dependencias; verificar con `pnpm install --frozen-lockfile` y `git diff --exit-code pnpm-lock.yaml pnpm-workspace.yaml`
-- [ ] 2.3 Fijar `node-version: '24.23.0'` en `node.js.yml`, `tests.yml`, `security.yml`, `a11y.yml` y `release.yml`; verificar que no queda `22.x` (`grep -r "22.x" .github/workflows`) y que los 5 YAML parsean
-- [ ] 2.4 Actualizar `README.md` y `AGENTS.md` de Node 22.x a 24.23.0; verificar que `grep -rn "22.x\|Node 22" README.md AGENTS.md` no devuelve referencias vigentes
-- [ ] 2.5 Ejecutar `pnpm lint && pnpm type-check && pnpm test-headless && pnpm cypress:component && pnpm build` con Node 24.23.0; verificar que todo termina en verde y que `pnpm-lock.yaml` sigue sin diff
-- [ ] 2.6 Abrir la PR de Vue3; verificar que el CI usa `24.23.0` y completa en verde
+- [x] 2.2 Añadir `engines.node: ">=24.23.0 <25"` al `package.json` sin tocar dependencias; verificar con `pnpm install --frozen-lockfile` y `git diff --exit-code pnpm-lock.yaml pnpm-workspace.yaml`
+- [x] 2.3 Fijar `node-version: '24.23.0'` en `node.js.yml`, `tests.yml`, `security.yml`, `a11y.yml` y `release.yml`; verificar que no queda `22.x` (`grep -r "22.x" .github/workflows`) y que los 5 YAML parsean
+- [x] 2.4 Actualizar `README.md` y `AGENTS.md` de Node 22.x a 24.23.0; verificar que `grep -rn "22.x\|Node 22" README.md AGENTS.md` no devuelve referencias vigentes
+- [x] 2.5 Ejecutar `pnpm lint && pnpm type-check && pnpm test-headless && pnpm cypress:component && pnpm build` con Node 24.23.0; verificar que todo termina en verde y que `pnpm-lock.yaml` sigue sin diff
+- [x] 2.6 Abrir la PR de Vue3; verificar que el CI usa `24.23.0` y completa en verde
 
 ## 3. React
 
-- [ ] 3.1 Crear rama `chore/node-24-lts` y añadir `.nvmrc` con `24.23.0`; verificar que `nvm use` selecciona `v24.23.0`
-- [ ] 3.2 Añadir `engines.node: ">=24.23.0 <25"` al `package.json` sin tocar `@types/node` ni otras dependencias; verificar con `pnpm install --frozen-lockfile` y `git diff --exit-code pnpm-lock.yaml pnpm-workspace.yaml`
-- [ ] 3.3 Fijar `node-version: '24.23.0'` en `node.js.yml`, `tests.yml`, `security.yml`, `a11y.yml` y `release.yml`; verificar que no queda `22.x` y que los 5 YAML parsean
-- [ ] 3.4 Actualizar `README.md` y `AGENTS.md` de Node 22.x a 24.23.0; verificar que `grep -rn "22.x\|Node 22" README.md AGENTS.md` no devuelve referencias vigentes
-- [ ] 3.5 Ejecutar `pnpm lint && pnpm test-headless && pnpm cypress:component && pnpm build` con Node 24.23.0; verificar que todo termina en verde y que `pnpm-lock.yaml` sigue sin diff
-- [ ] 3.6 Abrir la PR de React; verificar que el CI usa `24.23.0` y completa en verde
+- [x] 3.1 Crear rama `chore/node-24-lts` y añadir `.nvmrc` con `24.23.0`; verificar que `nvm use` selecciona `v24.23.0`
+- [x] 3.2 Añadir `engines.node: ">=24.23.0 <25"` al `package.json` sin tocar `@types/node` ni otras dependencias; verificar con `pnpm install --frozen-lockfile` y `git diff --exit-code pnpm-lock.yaml pnpm-workspace.yaml`
+- [x] 3.3 Fijar `node-version: '24.23.0'` en `node.js.yml`, `tests.yml`, `security.yml`, `a11y.yml` y `release.yml`; verificar que no queda `22.x` y que los 5 YAML parsean
+- [x] 3.4 Actualizar `README.md` y `AGENTS.md` de Node 22.x a 24.23.0; verificar que `grep -rn "22.x\|Node 22" README.md AGENTS.md` no devuelve referencias vigentes
+- [x] 3.5 Ejecutar `pnpm lint && pnpm test-headless && pnpm cypress:component && pnpm build` con Node 24.23.0; verificar que todo termina en verde y que `pnpm-lock.yaml` sigue sin diff
+- [x] 3.6 Abrir la PR de React; verificar que el CI usa `24.23.0` y completa en verde
 
 ## 4. Angular
 
