@@ -94,6 +94,7 @@ dependency-check) en el proyecto correspondiente, borrando la entrada del regist
 ## 🛠️ Tecnologías Comunes
 
 - **Gestión de Paquetes (Frontend)**: `pnpm` es el estándar para React y Vue3. Angular utiliza `pnpm` (versión 10.17.1). Verifica siempre el `package.json` local. La versión de pnpm está fijada en los 3 frontends vía `packageManager` en su `package.json` (y `version:` en los workflows del monorepo), resuelta con corepack.
+- **Runtime (Frontend)**: Node **24.23.0** (LTS Krypton) en los tres frontends y en el CI del monorepo; fijado con `.nvmrc` y `engines.node` (`>=24.23.0 <25`).
 - **Base de Datos**: PostgreSQL para producción, H2 para tests (Backend).
 - **CI/CD**: GitHub Actions configurado en `.github/workflows`.
 
