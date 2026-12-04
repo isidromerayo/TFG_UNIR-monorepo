@@ -16,30 +16,65 @@ SUBMODULES=(backend angular react vue3)
 FAILS=0
 CHECKED=0
 
-# `.sca-tools.env` es la fuente de verdad de las versiones. Los workflows no
-# pueden leerlo de forma estática (los `with:` necesitan valores literales en
-# `env:`), así que aquí se comprueba que ninguna copia haya derivado.
+# `.sca-tools.env` es la fuente de verdad de las versiones. Los workflows la
+# cargan en runtime (`grep ... >> $GITHUB_ENV`) y referencian `env.SYFT_VERSION`;
+# por eso aquí se comprueba que TODOS los jobs pasen su pin y que ningún literal
+# haya derivado respecto al fichero.
 check_sca_versions() {
-  local dir="$1" syft grype drift=0 name value expected
+  local dir="$1" syft grype drift=0 sbom syftv scan grypev name value
 
   syft=$(sed -n 's/^SYFT_VERSION=//p' "$dir/.sca-tools.env")
   grype=$(sed -n 's/^GRYPE_VERSION=//p' "$dir/.sca-tools.env")
 
+  if [ -z "$syft" ] || [ -z "$grype" ]; then
+    echo "   ❌ .sca-tools.env no define SYFT_VERSION/GRYPE_VERSION."
+    return 1
+  fi
+
+  # Cada job que invoca sbom-action/scan-action DEBE pasar su *-version. Sin el
+  # input, la acción aplica su versión por defecto y el pin cambia sin PR.
+  sbom=$(grep -rho "uses: anchore/sbom-action" "$dir/.github/workflows" 2>/dev/null | wc -l)
+  syftv=$(grep -rho "syft-version:" "$dir/.github/workflows" 2>/dev/null | wc -l)
+  scan=$(grep -rho "uses: anchore/scan-action" "$dir/.github/workflows" 2>/dev/null | wc -l)
+  grypev=$(grep -rho "grype-version:" "$dir/.github/workflows" 2>/dev/null | wc -l)
+
+  if [ "$sbom" -eq 0 ] || [ "$scan" -eq 0 ]; then
+    echo "   ❌ No se ven las acciones de Syft/Grype en .github/workflows."
+    return 1
+  fi
+  if [ "$sbom" -ne "$syftv" ]; then
+    echo "   ❌ $sbom usos de sbom-action pero $syftv 'syft-version': hay jobs sin pin."
+    drift=1
+  fi
+  if [ "$scan" -ne "$grypev" ]; then
+    echo "   ❌ $scan usos de scan-action pero $grypev 'grype-version': hay jobs sin pin."
+    drift=1
+  fi
+
+  if ! grep -qs '\.sca-tools\.env' "$dir"/.github/workflows/*.yml; then
+    echo "   ❌ Ningún workflow carga .sca-tools.env en \$GITHUB_ENV."
+    drift=1
+  fi
+
+  # Si alguien fija una versión literal en lugar de env.X, debe coincidir.
   while read -r name value; do
+    [ -n "$value" ] || continue
     case "$name" in
-      SYFT_VERSION) expected="$syft" ;;
-      GRYPE_VERSION) expected="$grype" ;;
-      *) continue ;;
+      syft-version)
+        if [ "$value" != "v$syft" ]; then
+          echo "   ❌ syft-version=$value ≠ v$syft de .sca-tools.env"
+          drift=1
+        fi ;;
+      grype-version)
+        if [ "$value" != "v$grype" ]; then
+          echo "   ❌ grype-version=$value ≠ v$grype de .sca-tools.env"
+          drift=1
+        fi ;;
     esac
-    if [ "$value" != "$expected" ]; then
-      echo "   ❌ $name=$value en .github/workflows ≠ $expected en .sca-tools.env"
-      drift=1
-    fi
-  done < <(grep -rhE "^[[:space:]]*(SYFT|GRYPE)_VERSION: [0-9]" \
-             "$dir/.github/workflows" 2>/dev/null | awk '{sub(/:$/, "", $1); print $1" "$2}' | sort -u)
+  done < <(grep -rhoE "(syft|grype)-version: *v[0-9][^ ]*" "$dir/.github/workflows" 2>/dev/null | sed 's/: */ /' | sort -u)
 
   if [ "$drift" -eq 0 ]; then
-    echo "   ✅ Versiones alineadas (.sca-tools.env = workflows): syft $syft, grype $grype"
+    echo "   ✅ Versiones fijadas desde .sca-tools.env: syft $syft, grype $grype ($syftv+$grypev pines)"
   fi
   return "$drift"
 }

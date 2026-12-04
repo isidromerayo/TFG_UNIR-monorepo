@@ -13,6 +13,9 @@ fi
 # Verificar si Podman o Docker están disponibles
 USE_CONTAINER=false
 CONTAINER_CMD=""
+# Trivy falla en silencio si no se mira el código de salida: este marcador
+# acumula los fallos de cualquier escaneo para reflejarlos al final.
+TRIVY_FAILED=0
 
 if command -v podman &> /dev/null; then
     echo "🐙 Podman detectado - usando imagen aquasec/trivy"
@@ -62,12 +65,18 @@ run_trivy() {
         # proyecto que se monta en /workspace. Montamos esa carpeta en /reports.
         local out_name
         out_name="$(basename "$output")"
-        $CONTAINER_CMD run --rm -v "$(pwd)":/workspace \
+        if ! $CONTAINER_CMD run --rm -v "$(pwd)":/workspace \
             -v "$(pwd)/../security-reports:/reports" \
             -v "$HOME/.m2:/root/.m2:ro" \
-            docker.io/aquasec/trivy:latest fs --offline-scan --format "$format" $template_arg --output "/reports/$out_name" "/workspace/$target"
+            docker.io/aquasec/trivy:latest fs --offline-scan --format "$format" $template_arg --output "/reports/$out_name" "/workspace/$target"; then
+            echo "❌ Trivy falló escaneando $(pwd) ($format)." >&2
+            TRIVY_FAILED=1
+        fi
     else
-        trivy fs --offline-scan --format "$format" $template_arg --output "$output" "$target"
+        if ! trivy fs --offline-scan --format "$format" $template_arg --output "$output" "$target"; then
+            echo "❌ Trivy falló escaneando $(pwd) ($format)." >&2
+            TRIVY_FAILED=1
+        fi
     fi
 }
 
@@ -139,8 +148,8 @@ echo "==========================================="
 cd ../vue3
 if [ -f "package.json" ]; then
     echo "🔍 Ejecutando Trivy en Vue3..."
-    trivy fs --format table --output ../security-reports/vue3-trivy-report.txt .
-    trivy fs --format template --template "@contrib/html.tpl" --output ../security-reports/vue3-trivy-report.html .
+    run_trivy "table" "../security-reports/vue3-trivy-report.txt" "."
+    run_trivy "template" "../security-reports/vue3-trivy-report.html" "."
     
     # También ejecutar npm audit como complemento
     echo "📋 Ejecutando npm audit complementario..."
@@ -211,8 +220,11 @@ else
 fi
 
 echo ""
-if [ "$SCA_EXIT" -ne 0 ]; then
-    echo "❌ Análisis de seguridad completado con fallos SCA (ver arriba)."
+if [ "$TRIVY_FAILED" -ne 0 ]; then
+    echo "❌ Uno o más escaneos de Trivy fallaron (ver arriba)."
+fi
+if [ "$SCA_EXIT" -ne 0 ] || [ "$TRIVY_FAILED" -ne 0 ]; then
+    echo "❌ Análisis de seguridad completado con fallos (ver arriba)."
     exit 1
 fi
 echo "🎉 Análisis de seguridad completado!"
