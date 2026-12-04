@@ -84,22 +84,28 @@ jobs:
       run: |
         echo "🔍 Scanning backend dependencies with Trivy..."
         
-        # Scan filesystem for vulnerabilities
+        # Escaneo offline: Trivy resuelve los POMs transitivos desde ~/.m2 (poblado por
+        # el paso de build). Sin el montaje y --offline-scan descarga POMs de Maven
+        # Central y puede recibir 429, abortando el escaneo.
         ${{ env.CONTAINER_CMD }} run --rm -v ${{ github.workspace }}:/workspace \
-          trivy-pinned fs --format table --output /workspace/trivy-backend-report.txt /workspace/backend
+          -v "$HOME/.m2:/root/.m2:ro" \
+          trivy-pinned fs --offline-scan --format table --output /workspace/trivy-backend-report.txt /workspace/backend
         
         ${{ env.CONTAINER_CMD }} run --rm -v ${{ github.workspace }}:/workspace \
-          trivy-pinned fs --format template --template "@contrib/html.tpl" \
+          -v "$HOME/.m2:/root/.m2:ro" \
+          trivy-pinned fs --offline-scan --format template --template "@contrib/html.tpl" \
           --output /workspace/trivy-backend-report.html /workspace/backend
         
         # Scan JAR file if exists
         if [ -f "backend/target/backend.jar" ]; then
           echo "📦 Scanning JAR file..."
           ${{ env.CONTAINER_CMD }} run --rm -v ${{ github.workspace }}:/workspace \
-            trivy-pinned fs --format table --output /workspace/trivy-backend-jar.txt /workspace/backend/target/backend.jar
+            -v "$HOME/.m2:/root/.m2:ro" \
+            trivy-pinned fs --offline-scan --format table --output /workspace/trivy-backend-jar.txt /workspace/backend/target/backend.jar
           
           ${{ env.CONTAINER_CMD }} run --rm -v ${{ github.workspace }}:/workspace \
-            trivy-pinned fs --format template --template "@contrib/html.tpl" \
+            -v "$HOME/.m2:/root/.m2:ro" \
+            trivy-pinned fs --offline-scan --format template --template "@contrib/html.tpl" \
             --output /workspace/trivy-backend-jar.html /workspace/backend/target/backend.jar
         fi
       continue-on-error: true

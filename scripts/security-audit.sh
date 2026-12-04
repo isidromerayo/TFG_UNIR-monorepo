@@ -58,10 +58,16 @@ run_trivy() {
     fi
     
     if [ "$USE_CONTAINER" = true ]; then
+        # El informe vive en <repo>/security-reports, fuera del directorio del
+        # proyecto que se monta en /workspace. Montamos esa carpeta en /reports.
+        local out_name
+        out_name="$(basename "$output")"
         $CONTAINER_CMD run --rm -v "$(pwd)":/workspace \
-            docker.io/aquasec/trivy:latest fs --format "$format" $template_arg --output "/workspace/$output" "/workspace/$target"
+            -v "$(pwd)/../security-reports:/reports" \
+            -v "$HOME/.m2:/root/.m2:ro" \
+            docker.io/aquasec/trivy:latest fs --offline-scan --format "$format" $template_arg --output "/reports/$out_name" "/workspace/$target"
     else
-        trivy fs --format "$format" $template_arg --output "$output" "$target"
+        trivy fs --offline-scan --format "$format" $template_arg --output "$output" "$target"
     fi
 }
 
