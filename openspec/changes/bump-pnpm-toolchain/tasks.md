@@ -34,16 +34,16 @@
 
 - [x] 5.1 Cambiar los cuatro `version: 10.17.1` de `ci-simple.yml` a `10.34.9`; verificar que no queda `10.17.1` y que el YAML parsea
 - [x] 5.2 Actualizar `AGENTS.md` y `README.md` del monorepo, y la guía raíz de trabajo (no versionada) de `10.17.1` a `10.34.9`; verificar con `grep`
-- [ ] 5.3 Comprobar que la rama del monorepo solo contiene `ci-simple.yml` y documentación; verificar con `git diff --name-only main...HEAD` que no arrastra `scripts/sca-audit.sh` ni punteros de submódulo
-- [ ] 5.4 Abrir la PR del monorepo; verificar que `CI Simple - All Projects` usa `10.34.9` y completa en verde
+- [x] 5.3 Comprobar que la rama del monorepo solo contiene `ci-simple.yml` y documentación; verificar con `git diff --name-only main...HEAD` que no arrastra `scripts/sca-audit.sh` ni punteros de submódulo
+- [x] 5.4 Abrir la PR del monorepo; verificar que `CI Simple - All Projects` usa `10.34.9` y completa en verde
 
 ## 6. Integración
 
-- [ ] 6.1 Tras fusionar las PRs de los frontends, verificar que `update-submodules.yml` deja los punteros en el HEAD fusionado; si no, commitear los gitlinks a mano y confirmar con `git submodule status`
-- [ ] 6.2 Ejecutar `./scripts/test-all.sh` con los punteros sincronizados y Node 24.23.0; verificar backend y los tres frontends en verde
-- [ ] 6.3 Ejecutar `pnpm a11y` en al menos un frontend con el backend en :8080; verificar las 8 URLs de referencia
-- [ ] 6.4 Buscar referencias residuales a `10.17.1` en workflows y documentación vigente de los cuatro repos; verificar que no queda ninguna
-- [ ] 6.5 Ejecutar `openspec validate bump-pnpm-toolchain --strict`; verificar que el change es válido
+- [x] 6.1 Tras fusionar las PRs de los frontends, verificar que `update-submodules.yml` deja los punteros en el HEAD fusionado; si no, commitear los gitlinks a mano y confirmar con `git submodule status`
+- [x] 6.2 Ejecutar `./scripts/test-all.sh` con los punteros sincronizados y Node 24.23.0; verificar backend y los tres frontends en verde
+- [x] 6.3 Ejecutar `pnpm a11y` en al menos un frontend con el backend en :8080; verificar las 8 URLs de referencia
+- [x] 6.4 Buscar referencias residuales a `10.17.1` en workflows y documentación vigente de los cuatro repos; verificar que no queda ninguna
+- [x] 6.5 Ejecutar `openspec validate bump-pnpm-toolchain --strict`; verificar que el change es válido
 
 ## Workflow follow-up
 
