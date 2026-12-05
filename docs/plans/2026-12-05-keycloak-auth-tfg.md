@@ -115,3 +115,113 @@ tests, jjwt, `JWT_SECRET`, `/api/auth` y `POST /api/usuarios`; actualiza
   `apiUrl` actual).
 - Obligaciones de docs: `docs/plans/2026-12-05-keycloak-auth.md` por proyecto,
   `docs/security/` del backend, READMEs y `AGENTS.md` (Stack) actualizados **antes** de cada PR.
+
+---
+
+## Revisión del plan (2026-12-05)
+
+Revisión crítica del plan anterior contra el codebase real y la documentación actual de
+Keycloak (verificada en keycloak.org). **Esta sección prevalece sobre el cuerpo del plan donde
+contradicen.** Veredicto: arquitectura y fases válidas, con 3 errores factuales y 4 huecos de
+diseño a corregir antes de ejecutar.
+
+### 🔴 Errores factuales (romperían el despliegue)
+
+1. **`KC_PROXY` no existe en Keycloak 26.** La opción `proxy` fue eliminada en Keycloak 26.0.
+   Donde el plan dice «`KC_PROXY` headers» (Fase 5.1) lo correcto para Coolify (terminación TLS
+   tipo edge) es:
+
+   ```
+   KC_PROXY_HEADERS=xforwarded
+   KC_HTTP_ENABLED=true        # imprescindible; sin ella: 403 / redirect loop tras el proxy
+   KC_HOSTNAME=auth.estilolibre.eu
+   ```
+
+   Además, considerar `KC_PROXY_TRUSTED_ADDRESSES` para aceptar cabeceras forwarded solo desde
+   el proxy de Coolify.
+
+2. **El healthcheck `/health/ready` no está en el puerto principal.** Con
+   `--health-enabled=true`, los endpoints de salud viven en el **puerto de gestión 9000**, no en
+   8080; y la imagen de Keycloak **no trae `curl`/`wget`**, así que un HEALTHCHECK interno del
+   contenedor no funciona. Opciones válidas para Coolify:
+   - Check HTTP a `http://<host>:8080/lb-check` (existe en el puerto principal, barato), o
+   - Exponer solo internamente el 9000 y hacer el check a `9000/health/ready`.
+
+   Donde el plan dice «healthcheck `/health/ready`» en la Fase 5.1 → sustituir por lo anterior.
+
+3. **Versión desactualizada.** El plan dice «Keycloak 26.x»; a 2026-12 lo actual es la serie
+   **26.8** (26.8.2, nov 2026). Fijar `quay.io/keycloak/keycloak` por digest a 26.8.x, alineado
+   con la política de pinneado de imágenes del proyecto. Nota: desde 26.8 existe modo *stateless*
+   (sin cache externa ni sticky sessions); irrelevante para instancia única pero aplicable si el
+   homelab escala.
+
+### 🟠 Huecos de diseño (fallos en runtime si no se corrigen)
+
+4. **Contradicción de orden Fase 4 ↔ Fase 5.** El plan dice que el cleanup (eliminar
+   `/api/auth`) va *después* de desplegar los 3 frontends, pero la numeración lo pone antes del
+   despliegue en Coolify. Tal cual, al desplegar el backend «limpio», los frontends viejos de
+   producción (que siguen llamando a `/api/auth`) quedan rotos hasta desplegar los nuevos.
+   **Orden corregido:** Keycloak → backend conviviendo (doble auth) → frontends → verificación
+   en prod → **PR de cleanup (Fase 4) y último deploy del backend**.
+
+5. **El claim `email` no viene en el access token por defecto en Keycloak.** Los mappers nativos
+   `email`/`given_name`/`family_name` se emiten solo en el **ID token**; Spring Resource Server
+   valida el **access token**. Sin mappers con «Add to access token» activados en el realm JSON,
+   el provisioning perezoso y la resolución por email no tendrían claim con el que trabajar
+   (fallaría en silencio). Añadir al realm: mappers de `email` (obligatorio) y
+   `given_name`/`family_name` (para nombre/apellidos del registro lazy) en el access token de los
+   3 clientes.
+
+6. **Issuer estricto en local.** El claim `iss` depende del hostname con el que se accede a KC.
+   Si el navegador pide tokens a `http://localhost:8180/realms/tfg-unir` y el backend valida
+   contra `http://127.0.0.1:8180/...` (o viceversa), la validación falla por issuer mismatch.
+   Regla explícita: **la misma URL literal** en `issuer-uri` del backend, en el issuer de los
+   frontends y en el `redirect_uri` registrado; en prod, `KC_HOSTNAME` fijo hace el `iss` estable
+   con `https://auth.estilolibre.eu/realms/tfg-unir`.
+
+7. **Migración de contraseñas: los hashes bcrypt actuales son importables en Keycloak** (soporta
+   bcrypt como algoritmo de credenciales). Los usuarios reales de la BD de producción pueden
+   **conservar su contraseña** con un script de exportación tabla `usuarios` → realm JSON, en vez
+   de limitarse a usuarios seed. Verificar en la Fase 1 con un usuario real (riesgo: variantes
+   `$2a$` vs el formato de import que espera 26.8).
+
+### 🟡 Apuntes menores (documentar; no bloquean)
+
+- **Provisioning perezoso + emails duplicados**: `UsuarioRepository.findByEmail` devuelve `List`
+  — el email no tiene constraint de unicidad en la BD. El provisioning necesita upsert atómico
+  (o añadir unique) y resolución determinista si ya hay duplicados; si no, el anti-IDOR queda
+  ambiguo y hay riesgo de carrera en el primer login concurrente.
+- **Cypress component tests en React y Vue3**: los specs actuales (`HeaderComponent.cy.*`,
+  interceptores) se autentifican escribiendo `localStorage.token`. La Fase 3 solo contemplaba
+  E2E; los component tests necesitan stub del adaptador `keycloak-js` o el gate
+  `pnpm cypress:component` fallará. En Angular no aplica (component testing deshabilitado en 22).
+- **Silent refresh con `keycloak-js`**: los iframes `prompt=none` / check-session fallan con
+  cookies de terceros bloqueadas (Safari/Firefox). Mitigación a dejar escrita en la Fase 2/3:
+  `checkLoginIframe: false`, refresh on-demand con `updateToken(minValidity)` y
+  `onAuthRefreshError` → re-login por redirect.
+- **`--import-realm` es destructivo-merged**: cada arranque reimporta y sobreescribe la config
+  del realm con el JSON. Vale mientras el JSON sea fuente de verdad (nunca editar en la consola);
+  anotarlo explícitamente porque en Coolify un re-deploy re-importa.
+- **Bootstrap admin**: en 26.x los `KEYCLOAK_ADMIN_*` quedaron obsoletos frente a
+  `KC_BOOTSTRAP_ADMIN_*`; probar el mecanismo exacto en el smoke local de la Fase 1 antes de
+  documentarlo.
+- **Sizing**: Keycloak consume ~1 GB con heap por defecto. Añadir `JAVA_OPTS_KC_HEAP` acotado en
+  compose/podman (mismo patrón de límites que backend/postgres) porque el homelab comparte
+  recursos.
+- **Docs colaterales**: `.pa11yci` (si lista `/login`/`registro`, retirar o reenfocar esas URLs),
+  READMEs con las instrucciones de login, y `docs/plans/` por repo (este documento se replica en
+  los 4 repos al aprobar la ejecución). La Fase 2 incluye tocar `AuthService.spec` y specs de
+  guards que hoy dependen de `localStorage`.
+- **Coexistencia de filtros (Fase 1)**: el filtro JWT legacy y el
+  `BearerTokenAuthenticationFilter` del resource server comparten cabecera `Authorization`; los
+  ITs de la Fase 1 deben probar explícitamente que **ambos flujos funcionan a la vez** durante la
+  ventana de migración.
+- Detalle de forma: la cabecera de este documento dice «GLM-5.3»; la revisión se redactó en una
+  sesión con modelo Qwen3.8-flash.
+
+### Lo que se mantiene sin cambios
+
+Realm único `tfg-unir` con 3 clientes públicos PKCE, resource server por `issuer-uri`, endpoint
+`GET /api/usuarios/me`, provisioning por email manteniendo deny-by-default y anti-IDOR,
+Testcontainers-Keycloak en ITs, piloto Angular, y que el issuer embebido en build no sea secreto
+(mismo patrón que `apiUrl`).
