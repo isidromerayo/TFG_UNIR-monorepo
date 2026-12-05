@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-05
 **Herramienta/modelo:** OpenCode (GLM-5.3)
-**Estado:** Planificado; revisado (revisión inicial + meta-revisión, correcciones integradas en el cuerpo)
+**Estado:** Planificado; revisado (revisión inicial + meta-revisión + tercera vuelta de requisitos de identidad y operación)
 
 ---
 
@@ -234,8 +234,9 @@ diseño a corregir antes de ejecutar.
   `BearerTokenAuthenticationFilter` del resource server comparten cabecera `Authorization`; los
   ITs de la Fase 1 deben probar explícitamente que **ambos flujos funcionan a la vez** durante la
   ventana de migración.
-- Detalle de forma: la cabecera de este documento dice «GLM-5.3»; la revisión se redactó en una
-  sesión con modelo Qwen3.8-flash.
+- Detalle de forma: la cabecera de este documento conserva «GLM-5.3» del autor original. Esta
+  sección de revisión y la meta-revisión se redactaron con **Qwen3.8 Flash**; la tercera vuelta
+  (sección final) y su commit, con **OpenCode — DeepSeek V4.1 Flash 1017**.
 
 ### Lo que se mantiene sin cambios
 
@@ -243,3 +244,64 @@ Realm único `tfg-unir` con 3 clientes públicos PKCE, resource server por `issu
 `GET /api/usuarios/me`, provisioning por email manteniendo deny-by-default y anti-IDOR,
 Testcontainers-Keycloak en ITs, piloto Angular, y que el issuer embebido en build no sea secreto
 (mismo patrón que `apiUrl`).
+
+
+---
+
+## Tercera vuelta: huecos de identidad y operación (2026-12-05)
+
+**Modelo:** OpenCode — DeepSeek V4.1 Flash 1017
+
+Evaluación del plan corregido como si se fuese a implementar inmediatamente. **No exige
+reelaborar la arquitectura ni las fases**, pero identifica cuatro requisitos que deben cerrarse
+antes de la Fase 1 y siete decisiones que deben quedar escritas. A diferencia de la sección
+anterior, estos puntos no contradicen el cuerpo: lo completan como requisitos de implementación.
+
+### 🔴 Requisitos antes de la Fase 1
+
+1. **Identidad por `sub`, no por email.** El plan se apoya en el claim `email` para el
+   provisioning y `/api/usuarios/me`. Es frágil: si el usuario cambia el email en Keycloak, el
+   vínculo con su fila `usuarios` se rompe; y un email reutilizado por una cuenta nueva de KC
+   heredaría la fila de negocio (cursos comprados) del anterior. Añadir `keycloak_sub` (unique)
+   a `usuarios`, provisionar por `sub` y dejar `email` como atributo mutable. Los usuarios
+   existentes se enlazan una vez por email al pre-importarlos en el realm. Implica cambio de
+   entidad, repository, `UsuarioControllerIT` y `/api/usuarios/me` en la Fase 1.
+2. **Validación de audience.** `issuer-uri` valida `iss`/`exp`, pero Spring no valida `aud` por
+   defecto y Keycloak emite habitualmente `aud: account`: cualquier token del realm sería
+   aceptado por la API. Solución: mapper de audience que emita `tfg-api` en los 3 clientes +
+   `spring.security.oauth2.resourceserver.jwt.audiences=tfg-api` en el backend + IT que pruebe
+   el rechazo de un token sin esa audience.
+3. **Backup de la BD de Keycloak.** Con «Keycloak es la fuente de identidad», los usuarios
+   registrados viven en su PostgreSQL; el realm JSON solo contiene seeds. Incluir esa BD en el
+   proceso de backup del homelab (y opcionalmente un export programado del realm como segunda
+   red).
+4. **Flujos de email: decidir explícitamente.** La pantalla de login de Keycloak muestra
+   «Forgot password» y, sin SMTP, falla de forma poco amigable. Decidir entre configurar SMTP
+   (Mailpit en el pod local, proveedor en Coolify) o desactivar en el realm
+   `resetPasswordAllowed`/verificación y documentarlo como limitación.
+
+### 🟠 Decisiones a dejar escritas (no bloquean el arranque)
+
+- **User profile del registro**: hacer obligatorios nombre y apellidos (`given_name`,
+  `family_name`) para que el provisioning cree la fila `usuarios` completa; defaults en backend
+  si llegan vacíos.
+- **Sesiones legacy en el cutover**: los 3 frontends deben limpiar al arrancar las claves
+  `token`, `usuario` e `isLoggedIn`; el despliegue fuerza un re-login que hay que asumir como UX.
+- **Rollback por fase**: la ventana de doble auth permite volver a la imagen anterior de un
+  frontend sin tocar el backend; escribirlo reduce el riesgo operativo.
+- **Web origins/CORS**: declarar los orígenes de los 3 frontends (o `+`) en los clientes de
+  Keycloak para que el endpoint de tokens acepte peticiones cross-origin.
+- **Exposición del Admin Console**: decidir restricción de `auth.estilolibre.eu/admin`
+  (solo Admin API, restricción en proxy/IP, contraseña fuerte, 2FA opcional).
+- **«Mis datos» y cambio de contraseña**: mantener la pantalla SPA para datos de negocio y
+  enlazar a la Account Console de Keycloak para contraseña, o mover todo allí.
+- **Vida útil de tokens**: alinear `accessTokenLifespan` (JWT actual 1 h; default KC 5 min) o
+  documentar el cambio; el refresh con `updateToken` ya está previsto.
+
+### Impacto en las fases
+
+| Fase | Puntos que la completan |
+|---|---|
+| 1 — Backend | Rojos 1 y 2; user profile (naranja 1); ITs de `sub` y audience |
+| 2 y 3 — Frontends | Limpieza de claves legacy; enlace Account Console; logout |
+| 4 — Despliegue | Rojos 3 y 4; web origins; admin console; rollback |
