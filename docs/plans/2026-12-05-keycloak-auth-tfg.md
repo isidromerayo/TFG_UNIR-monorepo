@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-05
 **Herramienta/modelo:** OpenCode (GLM-5.3)
-**Estado:** Planificado (pendiente de aprobación "adelante" y switch a build mode)
+**Estado:** Planificado; revisado (revisión inicial + meta-revisión, correcciones integradas en el cuerpo)
 
 ---
 
@@ -76,21 +76,27 @@ con stub del adaptador (`cy.intercept` de `/realms/**`), `pnpm run verify` + pa1
 
 PRs gemelos con su stack: `_app.tsx`/hook en Next Pages Router, plugin en `main.ts` de Vue.
 
-### Fase 4 — Cleanup backend: `fix/remove-legacy-jwt-auth`
+### Fase 4 — Despliegue Coolify (orden crítico, cada uno con smoke test)
+
+1. **Keycloak primero**: app Docker (misma imagen pinneada, serie 26.8) + PostgreSQL dedicada,
+   dominio `https://auth.estilolibre.eu`, healthcheck `/lb-check` en el puerto principal (los
+   endpoints `/health*` viven en el puerto de gestión 9000), env
+   `KC_PROXY_HEADERS=xforwarded` + `KC_HTTP_ENABLED=true` +
+   `KC_HOSTNAME=auth.estilolibre.eu` (la opción `KC_PROXY` fue eliminada en Keycloak 26.0),
+   import inicial del realm JSON con `--import-realm` (en BD limpia; ver apunte sobre
+   `IGNORE_EXISTING` en la revisión). Se documenta en la doc privada de infraestructura, como
+   el resto de recursos Coolify.
+2. **Backend**: nueva imagen + env `KEYCLOAK_ISSUER` (los frontends desplegados aún usan
+   `/api/auth`, que sigue vivo hasta la fase de cleanup).
+3. **Frontends**: releases nuevas con el issuer de prod (deploy automático por release).
+4. **Verificación en prod**: login real en los 3 frontends contra el realm desplegado.
+
+### Fase 5 — Cleanup backend: `fix/remove-legacy-jwt-auth` (tras verificar prod)
 
 Elimina `LoginController`, `TokenService`, `JwtAuthenticationFilter`, `LoginRateLimiter` + sus
 tests, jjwt, `JWT_SECRET`, `/api/auth` y `POST /api/usuarios`; actualiza
-`SecretsConfigurationTest`, SCA/SBOM (jjwt fuera), docs y `AGENTS.md`.
-
-### Fase 5 — Despliegue Coolify (orden crítico, cada uno con smoke test)
-
-1. **Keycloak primero**: app Docker (misma imagen pinneada) + PostgreSQL dedicada, dominio
-   `https://auth.estilolibre.eu`, healthcheck `/health/ready`, `KC_PROXY` headers, import
-   inicial del realm JSON. Se documenta en la doc privada de infraestructura, como el resto de
-   recursos Coolify.
-2. **Backend**: nueva imagen + env `KEYCLOAK_ISSUER` (los frontends desplegados aún usan
-   `/api/auth`, que sigue vivo hasta la fase 4).
-3. **Frontends**: releases nuevas con el issuer de prod (deploy automático por release).
+`SecretsConfigurationTest`, SCA/SBOM (jjwt fuera), docs y `AGENTS.md`. Este PR se despliega el
+último: elimina el login legacy que aún usan las versiones anteriores de los frontends.
 
 ## Verificación por proyecto
 
@@ -124,6 +130,12 @@ Revisión crítica del plan anterior contra el codebase real y la documentación
 Keycloak (verificada en keycloak.org). **Esta sección prevalece sobre el cuerpo del plan donde
 contradicen.** Veredicto: arquitectura y fases válidas, con 3 errores factuales y 4 huecos de
 diseño a corregir antes de ejecutar.
+
+> **Meta-revisión (2026-12-05, segunda vuelta):** re-verificadas las afirmaciones de esta
+> sección contra la documentación oficial. El punto 5 y el apunte de `--import-realm` estaban
+> **invertidos** y se corrigen a continuación; la config correcta de proxy/healthcheck y el
+> orden de fases quedan ya **integrados en el cuerpo del plan** (Fase 4 = Coolify, Fase 5 =
+> cleanup). Veredicto final: el plan **no requiere reelaboración**.
 
 ### 🔴 Errores factuales (romperían el despliegue)
 
@@ -161,16 +173,18 @@ diseño a corregir antes de ejecutar.
    `/api/auth`) va *después* de desplegar los 3 frontends, pero la numeración lo pone antes del
    despliegue en Coolify. Tal cual, al desplegar el backend «limpio», los frontends viejos de
    producción (que siguen llamando a `/api/auth`) quedan rotos hasta desplegar los nuevos.
-   **Orden corregido:** Keycloak → backend conviviendo (doble auth) → frontends → verificación
-   en prod → **PR de cleanup (Fase 4) y último deploy del backend**.
+   **Orden corregido (ya integrado en el cuerpo):** Keycloak → backend conviviendo (doble auth)
+   → frontends → verificación en prod → **PR de cleanup (Fase 5) y último deploy del backend**.
 
-5. **El claim `email` no viene en el access token por defecto en Keycloak.** Los mappers nativos
-   `email`/`given_name`/`family_name` se emiten solo en el **ID token**; Spring Resource Server
-   valida el **access token**. Sin mappers con «Add to access token» activados en el realm JSON,
-   el provisioning perezoso y la resolución por email no tendrían claim con el que trabajar
-   (fallaría en silencio). Añadir al realm: mappers de `email` (obligatorio) y
-   `given_name`/`family_name` (para nombre/apellidos del registro lazy) en el access token de los
-   3 clientes.
+5. **Claims personales en el access token: en 26.x SÍ van por defecto** *(corregido en la
+   meta-revisión; la versión inicial de este punto estaba invertida)*. Los mappers nativos de
+   los scopes `email`/`profile` llevan «Add to access token» activo por defecto
+   (`access.token.claim` default `true`), así que el provisioning perezoso y la resolución por
+   email funcionan out-of-the-box en la serie 26.8 — no es un must-do de la Fase 1. **Acción
+   defensiva recomendada:** escribir los mappers `email`, `given_name` y `family_name`
+   explícitamente en el realm JSON, porque Keycloak 27.0 limitará estos claims al
+   ID token/userinfo y los realms importados sin `clientScopes` heredarán los nuevos defaults;
+   añadir nota de migración para ese bump futuro.
 
 6. **Issuer estricto en local.** El claim `iss` depende del hostname con el que se accede a KC.
    Si el navegador pide tokens a `http://localhost:8180/realms/tfg-unir` y el backend valida
@@ -199,9 +213,13 @@ diseño a corregir antes de ejecutar.
   cookies de terceros bloqueadas (Safari/Firefox). Mitigación a dejar escrita en la Fase 2/3:
   `checkLoginIframe: false`, refresh on-demand con `updateToken(minValidity)` y
   `onAuthRefreshError` → re-login por redirect.
-- **`--import-realm` es destructivo-merged**: cada arranque reimporta y sobreescribe la config
-  del realm con el JSON. Vale mientras el JSON sea fuente de verdad (nunca editar en la consola);
-  anotarlo explícitamente porque en Coolify un re-deploy re-importa.
+- **`--import-realm` usa `IGNORE_EXISTING`** *(corregido en la meta-revisión; la versión
+  inicial decía que sobreescribía)*: si el realm ya existe, el import se salta («Realm already
+  exists. Import skipped»). El import inicial funciona en BD limpia, pero los cambios
+  posteriores al JSON **no** se aplican al re-deployar: requieren `kc.sh import --override true`
+  con el servidor parado (o borrado previo del realm vía Admin API). El JSON sigue siendo
+  fuente de verdad, solo que las actualizaciones son explícitas y versionadas; documentar el
+  procedimiento en la Fase de despliegue.
 - **Bootstrap admin**: en 26.x los `KEYCLOAK_ADMIN_*` quedaron obsoletos frente a
   `KC_BOOTSTRAP_ADMIN_*`; probar el mecanismo exacto en el smoke local de la Fase 1 antes de
   documentarlo.
