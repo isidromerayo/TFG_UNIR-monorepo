@@ -1,6 +1,13 @@
 # Plan: Pipeline SCA unificado sobre el SBOM de Syft (backend)
 
-**Creado:** 2026-12-05 · **Estado:** 📋 Pendiente de ejecución · **Ámbito:** `backend/.github/workflows` + `backend/scripts/security-check.sh`
+**Creado:** 2026-12-05 · **Estado:** ✅ Ejecutado y verificado (2026-12-05) · **Ámbito:** `backend/.github/workflows` + `backend/scripts/security-check.sh`
+
+> **Resultado:** backend [#218](https://github.com/isidromerayo/TFG_UNIR-backend/pull/218) fusionado (squash `2f398c1`). Checks del PR en verde (12/12) y runs post-merge en `main` verdes (`SCA (SBOM: Syft + Grype + OSV + Trivy)`, `Java CI with Maven`, `SonarQube`, `Notify Monorepo`).
+> - Validación local con las versiones fijadas: SBOM de 113 componentes; OSV (`-L`), Trivy (`sbom`) y Grype limpios; `security-check.sh` exit 0 (incluye recheck de advisories).
+> - Hallazgo durante la ejecución: `trivy fs --scanners secret` sin `--offline-scan` resuelve el `pom.xml` contra Central y da `429`/`FATAL`; se añadió `TRIVY_OFFLINE_SCAN` al paso de secretos y al script (detección de secretos verificada con un PAT sintético).
+> - Regresión del gate duro (PR desechable #219 con Tomcat 11.0.24): `SBOM` verde y **Grype, OSV y Trivy en rojo** con hallazgos reales (OSV: 4 GHSAs; Trivy: CVE-2026-65182/65637). PR cerrado y rama borrada.
+> - Nombres de checks finales: `SBOM (JAR)`, `Grype (SBOM)`, `OSV Scanner (SBOM)`, `Trivy (SBOM + secrets + config)`.
+> - Un commit ajeno (`8626cb1`, plan de hardening) que se coló en la rama desde otra sesión se retiró con un commit normal, sin force-push.
 
 > **Revisión:** GLM-5.3 Flash (2026-12-05) — correcciones incorporadas: cobertura de *secrets* de Trivy, pérdida de scopes `test`/`provided` declarada, formato de nombres OSV-SBOM, flag `-L`, guarda de `release` y `checkout` en jobs de solo artefacto.
 
