@@ -25,10 +25,10 @@ Este monorepo agrupa las tecnologías del TFG; cada una tiene su propio ciclo de
 
 | Proyecto | Tecnología | Versión | Estado | Fin de soporte |
 |----------|-----------|---------|--------|----------------|
-| **Backend** | Spring Boot | 3.5.16 | Soporte OSS finalizado | 30 de Junio 2026 |
-| **Angular** | Angular | 21.2.19 | LTS | ~Junio 2027 |
-| **React** | React | 19.2.8 | Estable (SemVer, sin EOL fijo) | - |
-| **Vue3** | Vue | 3.5.33 | Estable / Actual | - |
+| **Backend** | Spring Boot | 4.1.3 | Soporte activo (4.1.x) | - (detalle en backend/README.md) |
+| **Angular** | Angular | 22.2.4 | Soporte activo (v22) | ~Junio 2028 (LTS) |
+| **React** | React | 19.3.1 | Estable (SemVer, sin EOL fijo) | - |
+| **Vue3** | Vue | 3.5.45 | Estable / Actual | - |
 
 Detalles completos del ciclo de vida de cada tecnología en el README de cada proyecto.
 
@@ -38,10 +38,10 @@ Este es el repositorio principal que contiene todos los proyectos del TFG sobre 
 
 ## 📁 Estructura del Proyecto
 
-- `angular/` - Aplicación Angular (versión 21.2.19)
-- `backend/` - API Backend con Spring Boot 3.5.16 y Java 21
-- `react/` - Aplicación React 19.2.8 con Next.js 16.2.12
-- `vue3/` - Aplicación Vue 3.5.33 con TypeScript
+- `angular/` - Aplicación Angular (versión 22.2.4)
+- `backend/` - API Backend con Spring Boot 4.1.3 y Java 21
+- `react/` - Aplicación React 19.3.1 con Next.js 16.4.6
+- `vue3/` - Aplicación Vue 3.5.45 con TypeScript
 
 ## 🚀 Configuración Inicial
 
@@ -185,6 +185,10 @@ El pipeline incluye análisis de seguridad automático con **Trivy**:
 - **Reportes duales**: Formato texto y HTML para cada proyecto
 - **Cobertura completa**: Dependencias, código fuente y artefactos
 
+Además, cada proyecto tiene su workflow **SCA (Syft + Grype)** con SBOM CycloneDX, gate de
+vulnerabilidades (CRITICAL/HIGH con parche bloquean) y vigilancia diaria de la imagen publicada;
+los detalles y las versiones están en `<proyecto>/docs/security/sca-tooling.md` y `<proyecto>/.sca-tools.env`.
+
 ### Análisis Manual
 ```bash
 # Ejecutar análisis completo con Trivy (usa Podman/Docker automáticamente si está disponible)
@@ -195,18 +199,22 @@ El pipeline incluye análisis de seguridad automático con **Trivy**:
 ./scripts/trivy-container.sh -f json -o report.json angular           # Formato JSON
 ./scripts/trivy-container.sh -f template -t @contrib/html.tpl -o report.html react  # Formato HTML
 
-# Usar imagen con Podman manualmente (preferido)
-podman run --rm -v $(pwd):/workspace docker.io/aquasec/trivy:latest fs --format table /workspace/backend
+# Usar imagen con Podman manualmente (preferido) — versión y digest fijados en .security-tools.env
+. ./.security-tools.env
+podman run --rm -v $(pwd):/workspace "docker.io/aquasec/trivy:${TRIVY_VERSION}@${TRIVY_DIGEST}" fs --format table /workspace/backend
 
-# Usar imagen con Docker manualmente
-docker run --rm -v $(pwd):/workspace docker.io/aquasec/trivy:latest fs --format table /workspace/backend
+# Usar imagen con Docker manualmente (misma referencia de imagen; no usar :latest)
+docker run --rm -v $(pwd):/workspace "docker.io/aquasec/trivy:${TRIVY_VERSION}@${TRIVY_DIGEST}" fs --format table /workspace/backend
+
+# Auditoría SCA (SBOM Syft + Grype + OSV Scanner; versiones en el .sca-tools.env de cada proyecto)
+./scripts/sca-audit.sh
 
 # Análisis complementario con pnpm audit
 cd angular && pnpm audit
 cd vue3 && pnpm audit
 
-# React: el endpoint de pnpm audit está retirado (HTTP 410) - usar pnpm outdated
-cd react && pnpm outdated
+# React: el gate de CI es `pnpm audit --prod` (hallazgos dev-only son warnings y no bloquean)
+cd react && pnpm audit --prod
 ```
 
 ### Reportes de Seguridad
@@ -232,7 +240,7 @@ Los reportes se generan en `./security-reports/`:
 - ✅ **Sin instalación**: No requiere instalar Trivy localmente
 - ✅ **Consistencia**: Misma versión en desarrollo y CI/CD
 - ✅ **Portabilidad**: Funciona en cualquier sistema con Podman o Docker
-- ✅ **Actualizaciones**: Siempre usa la última versión disponible
+- ✅ **Versiones fijadas**: la imagen usa la versión y digest de `.security-tools.env`, los mismos que CI/CD
 - ✅ **Aislamiento**: No interfiere con el sistema local
 - 🐙 **Podman**: Más seguro (sin daemon), rootless por defecto
 - 🐳 **Docker**: Amplia compatibilidad y ecosistema
@@ -265,10 +273,10 @@ Este proyecto implementa la misma funcionalidad (plataforma de cursos online) us
 - **Learning Curve**
 
 ### Backend Común
-- Spring Boot 3.5.16
+- Spring Boot 4.1.3
 - Java 21
-- Spring Security 6.x
-- JPA/Hibernate 6.x
+- Spring Security 7.1.3
+- JPA/Hibernate 7.4.13.Final
 - PostgreSQL
 - OpenAPI/Swagger
 

@@ -32,10 +32,10 @@ Para instrucciones detalladas, reglas de codificación y comandos específicos, 
 
 | Proyecto | Tecnología Principal | Versión Actual | Ruta a Docs |
 |----------|----------------------|----------------|-------------|
-| **Backend** | Spring Boot / Java | 3.5.16 / 21 | [backend/AGENTS.md](./backend/AGENTS.md) |
-| **Angular** | Angular / TypeScript | 21.2.23 | [angular/AGENTS.md](./angular/AGENTS.md) |
-| **React** | Next.js / React | 16.3.4 / 19.2.8 | [react/AGENTS.md](./react/AGENTS.md) |
-| **Vue3** | Vue 3 / Vite | 3.5.42 / 7.3.6 | [vue3/AGENTS.md](./vue3/AGENTS.md) |
+| **Backend** | Spring Boot / Java | 4.1.3 / 21 | [backend/AGENTS.md](./backend/AGENTS.md) |
+| **Angular** | Angular / TypeScript | 22.2.4 | [angular/AGENTS.md](./angular/AGENTS.md) |
+| **React** | Next.js / React | 16.4.6 / 19.3.1 | [react/AGENTS.md](./react/AGENTS.md) |
+| **Vue3** | Vue 3 / Vite | 3.5.45 / 8.3.7 | [vue3/AGENTS.md](./vue3/AGENTS.md) |
 
 > **⚠️ IMPORTANTE**: Antes de realizar cambios en un submódulo, LEE SIEMPRE su archivo `AGENTS.md` específico.
 
@@ -71,7 +71,7 @@ cada proyecto usan además `osv-scanner` (versión fijada, `2.7.1`) si está
 instalado.
 
 Las versiones de Trivy y OSV viven en `.security-tools.env` (fuente única para
-CI y scripts locales). `.security-tools.env`, `trivy.dockerfile` y los workflows
+CI y scripts locales). `.security-tools.env`, `.github/workflows/trivy.dockerfile` y los workflows
 de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
 
 ### Auditoría de Accesibilidad (pa11y)
@@ -112,4 +112,4 @@ dependency-check) en el proyecto correspondiente, borrando la entrada del regist
 - **CI/CD**: GitHub Actions configurado en `.github/workflows`.
 
 ---
-**Última actualización de este índice:** Sep 2026 (librerías comunes sincronizadas: axios 1.20, eslint 9.39.5, coverage 4.0.3)
+**Última actualización de este índice:** Dic 2026 (versiones sincronizadas con los manifests: Spring Boot 4.1.3, Angular 22.2.4, Next 16.4.6 / React 19.3.1, Vue 3.5.45 / Vite 8.3.7, axios 1.21, eslint 9.39.5)
