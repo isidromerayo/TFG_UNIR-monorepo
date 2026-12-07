@@ -16,6 +16,7 @@
 
 - [x] 3.1 Actualizar `AGENTS.md` de angular (sección "Architecture notes"): quitar la nota de `app.module.ts` como código muerto, referirse a `app.routes.ts`, y corregir en la misma edición la descripción del bootstrap (hoy dice `provideHttpClient(withInterceptorsFromDi())` cuando `main.ts` usa `withInterceptors([authInterceptor, sesionInterceptor])` + `provideZoneChangeDetection`). Verificar con grep que ningún doc vivo referencia `app.module.ts`/`app-routing.module.ts` (los planes históricos en `docs/plans/` NO se reescriben)
 - [x] 3.2 Ejecutar el checklist pre-commit completo y dejarlo en verde: `pnpm run lint` (sin errores nuevos), `pnpm run test-headless-cc` (branches ≥ 80%), `pnpm run verify` y `pnpm audit --prod` (0 vulnerabilidades)
+- [x] 3.3 Cerrar el hallazgo post-verify del gate de SonarCloud "Coverage on New Code" (0%): añadir `src/app/app.routes.spec.ts` que fija el contrato de navegación (13 paths, guard en rutas privadas, redirect raíz) y ejecuta los 12 loaders `loadComponent`; verificar `pnpm run test-headless-cc` (217 tests, `app.routes.ts` 13/13 líneas en lcov). Alternativa de exclusiones en Sonar descartada por política del repo
 
 ## Workflow follow-up
 
