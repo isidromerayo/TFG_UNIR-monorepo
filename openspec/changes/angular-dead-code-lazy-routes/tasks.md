@@ -2,20 +2,20 @@
 
 ## 1. Limpieza de código muerto (NgModule)
 
-- [ ] 1.1 Borrar `src/app/app.module.ts` y verificar que no quedan referencias (`grep -rn "AppModule" angular/src` vacío salvo definiciones propias ya eliminadas); `pnpm run build` en verde
-- [ ] 1.2 Convertir `src/app/app-routing.module.ts` en `src/app/app.routes.ts` (sólo el array `routes`, sin la clase `AppRoutingModule`) y actualizar el import en `src/main.ts`; verificar `pnpm run build` y `pnpm run test-headless` (181 tests, 0 fallos)
+- [x] 1.1 Borrar `src/app/app.module.ts` y verificar que no quedan referencias (`grep -rn "AppModule" angular/src` vacío salvo definiciones propias ya eliminadas); `pnpm run build` en verde
+- [x] 1.2 Convertir `src/app/app-routing.module.ts` en `src/app/app.routes.ts` (sólo el array `routes`, sin la clase `AppRoutingModule`) y actualizar el import en `src/main.ts`; verificar `pnpm run build` y `pnpm run test-headless` (181 tests, 0 fallos)
 
 ## 2. Lazy loading de las 12 rutas
 
-- [ ] 2.1 Sustituir `component:` por `loadComponent:` (import dinámico) en las 12 rutas de `app.routes.ts`, preservando paths, `canActivate` en `mis-datos`/`mis-cursos`, redirect `'' → /home` y wildcard `**`; verificar `pnpm run build` (AOT valida los imports dinámicos) y `pnpm run test-headless`
-- [ ] 2.2 Verificar que el chunk inicial de producción no contiene los componentes enrutados: revisar la salida de `pnpm run build` (chunks por componente en `dist/` y `main.js` reducido sin violar el budget `initial: 1mb`)
-- [ ] 2.3 Añadir dos casos E2E en `cypress/e2e/spec.cy.ts` siguiendo el patrón `cy.intercept` existente: sin sesión, `cy.visit('/mis-cursos')` acaba en la vista de acceso (`/acceso`); y `cy.visit('/ruta-inexistente')` muestra la vista "no encontrado". Verificar que pasan con el dev server (`pnpm start` + `pnpm run cypress:run`)
-- [ ] 2.4 Ejecutar el E2E completo en verde: el caso `/curso/1` existente valida de paso el lazy load de una ruta de detalle, y `cy.visit('/')` el redirect raíz
+- [x] 2.1 Sustituir `component:` por `loadComponent:` (import dinámico) en las 12 rutas de `app.routes.ts`, preservando paths, `canActivate` en `mis-datos`/`mis-cursos`, redirect `'' → /home` y wildcard `**`; verificar `pnpm run build` (AOT valida los imports dinámicos) y `pnpm run test-headless`
+- [x] 2.2 Verificar que el chunk inicial de producción no contiene los componentes enrutados: revisar la salida de `pnpm run build` (chunks por componente en `dist/` y `main.js` reducido sin violar el budget `initial: 1mb`)
+- [x] 2.3 Añadir dos casos E2E en `cypress/e2e/spec.cy.ts` siguiendo el patrón `cy.intercept` existente: sin sesión, `cy.visit('/mis-cursos')` acaba en la vista de acceso (`/acceso`); y `cy.visit('/ruta-inexistente')` muestra la vista "no encontrado". Verificar que pasan con el dev server (`pnpm start` + `pnpm run cypress:run`)
+- [x] 2.4 Ejecutar el E2E completo en verde: el caso `/curso/1` existente valida de paso el lazy load de una ruta de detalle, y `cy.visit('/')` el redirect raíz
 
 ## 3. Documentación y verificación final
 
-- [ ] 3.1 Actualizar `AGENTS.md` de angular (sección "Architecture notes"): quitar la nota de `app.module.ts` como código muerto, referirse a `app.routes.ts`, y corregir en la misma edición la descripción del bootstrap (hoy dice `provideHttpClient(withInterceptorsFromDi())` cuando `main.ts` usa `withInterceptors([authInterceptor, sesionInterceptor])` + `provideZoneChangeDetection`). Verificar con grep que ningún doc vivo referencia `app.module.ts`/`app-routing.module.ts` (los planes históricos en `docs/plans/` NO se reescriben)
-- [ ] 3.2 Ejecutar el checklist pre-commit completo y dejarlo en verde: `pnpm run lint` (sin errores nuevos), `pnpm run test-headless-cc` (branches ≥ 80%), `pnpm run verify` y `pnpm audit --prod` (0 vulnerabilidades)
+- [x] 3.1 Actualizar `AGENTS.md` de angular (sección "Architecture notes"): quitar la nota de `app.module.ts` como código muerto, referirse a `app.routes.ts`, y corregir en la misma edición la descripción del bootstrap (hoy dice `provideHttpClient(withInterceptorsFromDi())` cuando `main.ts` usa `withInterceptors([authInterceptor, sesionInterceptor])` + `provideZoneChangeDetection`). Verificar con grep que ningún doc vivo referencia `app.module.ts`/`app-routing.module.ts` (los planes históricos en `docs/plans/` NO se reescriben)
+- [x] 3.2 Ejecutar el checklist pre-commit completo y dejarlo en verde: `pnpm run lint` (sin errores nuevos), `pnpm run test-headless-cc` (branches ≥ 80%), `pnpm run verify` y `pnpm audit --prod` (0 vulnerabilidades)
 
 ## Workflow follow-up
 
