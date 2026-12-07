@@ -11,7 +11,7 @@
 
 | Decisión | Elección |
 |---|---|
-| Unidades de trabajo | **1 rama + 1 PR por proyecto y fase** (`fix/ui-f1-<proyecto>`, …). 15 PRs como máximo; las fases son secuenciales por severidad, los 3 proyectos van en paralelo |
+| Unidades de trabajo | **1 rama + 1 PR por proyecto y fase** (`fix/ui-f1-<proyecto>`, …). 15 PRs de código + 1 PR docs de F0 (baseline); las fases son secuenciales por severidad, los 3 proyectos van en paralelo |
 | Política de ramas | La del AGENTS.md: nunca directo a `main`, squash + Conventional Commits, **NO-GO con ANY check en rojo/pendiente** (incluidos no-requeridos: Codacy ESLint9, CodeQL, Sonar) |
 | CSS vendido (`main.css`) | **No se toca el vendor**: los fixes M13 se hacen en la capa propia (`styles.css`/`globals.css`/`base.css`) con overrides específicos; documentar cada override. Excepción: eliminar reglas muertas duplicadas en `globals.css` (react) |
 | Gate de cobertura | Cada fix P0/P1 lleva **prueba nueva** (maintiene branches ≥ 80% exigido por Sonar) |
@@ -24,7 +24,7 @@ Comandos de cada proyecto (pre-commit del AGENTS.md), todos con `pnpm`, Node 24.
 - **Angular**: `pnpm run lint && pnpm run test-headless && pnpm run build && pnpm run verify`; single test: `pnpm run test-headless --include="**/x.spec.ts"`
 - **React**: `pnpm lint && pnpm test-headless && pnpm cypress:component && pnpm build`
 - **Vue 3**: `pnpm lint && pnpm type-check && pnpm test-headless && pnpm cypress:component && pnpm build`
-- **Accesibilidad**: `pnpm a11y` en cada proyecto (dev server + backend `:8080` via `scripts/podman-pod.sh start`) o `./scripts/a11y-audit.sh` desde la raíz del monorepo. Comparar nº de issues contra el baseline de F0: **regresión = NO-GO**
+- **Accesibilidad**: `pnpm a11y` en cada proyecto (dev server + backend `:8080` via `backend/scripts/podman-pod.sh start`) o `./scripts/a11y-audit.sh` desde la raíz del monorepo. Comparar nº de issues contra el baseline de F0: **regresión = NO-GO**
 - **Tras merge**: `./scripts/test-all.sh` + actualizar puntero de submódulo (`update-submodules.yml`) + CI del monorepo en verde
 
 ---
@@ -37,15 +37,17 @@ Comandos de cada proyecto (pre-commit del AGENTS.md), todos con `pnpm`, Node 24.
 2. Greps de baseline (guardar salidas como texto):
 
 ```bash
-# los 3 proyectos, esperar >0 al inicio
+# Esperar >0 al inicio y 0 al final (patrones a eliminar):
 grep -rn '\.\.\.' angular/src --include='*.html' | grep -v spec
 grep -rn 'sr-only' angular/src --include='*.html'
 grep -rn 'mobile-nav-toggle' */src */components */pages 2>/dev/null | grep -v '\.js\|\.css'
 grep -rn '<h1' angular/src/app/components/header react/components/HeaderComponent.tsx vue3/src/components/HeaderComponent.vue
-grep -rn 'Intl\.' angular/src/app react/components react/pages vue3/src/components
 grep -rn 'lang="en"\|lang=.en.' angular/src/index.html react/pages/_document.tsx vue3/index.html
-grep -rn 'transition: all\|outline *: *none' angular/src/assets/css react/styles vue3/src/assets
-grep -rn 'prefers-reduced-motion\|overscroll-behavior\|touch-action\|color-scheme\|theme-color' angular/src react/styles vue3/src
+# Solo capa propia (>0 → 0); el vendor (assets/css|vendor/main.css) queda fuera del gate:
+grep -rn 'transition: all\|outline *: *none' angular/src/styles.css react/styles/globals.css vue3/src/assets/base.css vue3/src/assets/main.css
+# Esperar 0 al inicio y >0 al final (reglas ausentes):
+grep -rn 'Intl\.' angular/src/app react/components react/pages vue3/src/components
+grep -rn 'prefers-reduced-motion\|overscroll-behavior\|touch-action\|color-scheme\|theme-color\|safe-area-inset' angular/src react/styles vue3/src
 ```
 
 **Criterio de salida:** baseline archivado en la rama `chore/ui-baseline` (PR docs-only) o adjunto al PR de F1. Los conteos de greps quedan registrados en este fichero al completar F0.
@@ -69,23 +71,25 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 | 1.11 | **React+Vue** `acceso`/`Header`: reemplazar `push`/`location.replace` promesas flotantes (`await`/router) y `router.push` sin `void` (S9383) | lint Sonar sin S9383 en los ficheros tocados |
 | 1.12 | **Vue** `acceso:46`/`header:85`: `location.replace` → `router.replace` | Vitest: mock router, `push/replace` llamado, sin recarga |
 
-**Gate de fase (por proyecto):** verificadoros transversales en verde + las pruebas nuevas pasan + suite completa sin regresiones + `pnpm a11y` sin nuevas issues.
+**Gate de fase (por proyecto):** verificadores transversales en verde + las pruebas nuevas pasan + suite completa sin regresiones + `pnpm a11y` sin nuevas issues.
 
 ## Fase 2 — P1: accesibilidad estructural (teclado, foco, roles, landmarks)
 
 | # | Fix (espejo M1–M7 en los 3) | Verificación mecánica |
 |---|---|---|
 | 2.1 | Hamburguesa → `<button type="button" aria-label="Abrir menú" aria-expanded aria-controls>` + gestión de estado en el componente (no `main.js`) | test de componente: es `BUTTON`, alterna `aria-expanded`; Cypress/Vitest: `tab`+`Enter` abre el menú |
-| 2.2 | Jerarquía de encabezados: logo `<h1>` → `<span>`; `<h1>` del header eliminado; h1 de secciones del home → `<h2>`; h4 bajo h2 → `<h3>` | grep `<h1` en header → 0; test: exactamente 1 `h1` por vista |
+| 2.2 | Jerarquía de encabezados: logo `<h1>` → `<span>`; `<h1>` del header eliminado; en el home **exactamente 1 `<h1>`** (recomendado: promocionar el titular del hero/slider a `h1` — corrige además el `<h2>` del hero ANTES del h1 en `vue3/src/components/SliderComponent.vue:7` — y secciones → `<h2>`; h4 → `<h3>`) | grep `<h1` en header → 0; un test e2e/pa11y por ruta que asserte ≤1 `h1` y `heading-order` (axe ya lo cubre en WCAG2AA) |
 | 2.3 | Enlace carrito: icono `aria-hidden` fuera del texto visible "Carrito"; quitar `title` typo "carito" | test: accessible name del link === "Carrito" |
 | 2.4 | `aria-hidden="true"` en todos los iconos decorativos (lista M5 del informe) | grep `<i class="bi` sin `aria-hidden` → 0 en templates de los 3 |
 | 2.5 | **Angular** `sr-only` → `visually-hidden` (o label visible: preferir label visible con `form-label`) | grep `sr-only` → 0; spec: control tiene label asociado |
-| 2.6 | **React** dropdown `main.css:411-416`: añadir override propio `.nav-menu .dropdown:hover>ul, .nav-menu .dropdown:focus-within>ul { display:block }` | Cypress component: `focus` en el padre revela el submenú |
-| 2.7 | Skip-link "Saltar al contenido" → `#main` en los 3 (Vue: envolver `RouterView` en `<main id="main">`); `scroll-margin-top` global para compensar el `fixed-top` | test e2e/pa11y: primer tabulable es el skip link; pa11y: regla skip-link no reporta |
+| 2.6 | Dropdown de escritorio solo `:hover` (vendido, idéntico en los 3: `angular/src/assets/css/main.css:412/424/437`, `react/styles/main.css:411/423/436`, `vue3/src/assets/css/main.css:411/423/436`): override propio `.navbar .dropdown:hover>ul, .navbar .dropdown:focus-within>ul { opacity:1; visibility:visible; top:100% }` (y el nivel análogo para `.dropdown .dropdown`) | test de componente: `focus` en el `<a>` del padre revela el submenu (mismo test en los 3) |
+| 2.7 | Skip-link "Saltar al contenido" → `#main` en los 3 (Vue: envolver `RouterView` en `<main id="main">`); `scroll-margin-top` global para compensar el `fixed-top` | test e2e: primer tabulable de la página es el skip link y lleva el foco a `#main`. **Nota:** pa11y/axe WCAG2AA no tiene regla de skip-link → no usarla como verificador |
 | 2.8 | Loading con `role="status"`: sustituir "...Data Loading....." (React×7, "Cargando..." Angular) por "Cargando…" + `role="status"`; en React el loading no debe borrar el layout | grep `Data Loading` → 0; test: nodo `[role=status]` presente |
 | 2.9 | Errores: quitar `<pre>` en 404/error (los 3) y añadir enlace "Volver al inicio"; logout → `<button>` + confirmación Swal (espejo M7) | test: 404 tiene link a `/`; logout emite confirmación |
 | 2.10 | **React** `globals.css:100-103` `.error-form`: color con contraste ≥ 4.5:1 + icono/texto (no solo color) | pa11y: sin hallazgo de contraste en ficheros tocados |
-| 2.11 | Focus-visible: override propio que devuelve anillo a `.hero form .form-control:focus-visible` (los 3) y a `a`/`button` propios de `globals.css`/`main.css` (Vue) | Cypress/pa11y: `outline:none` sin `:focus-visible` replacement → grep manual en diffs = 0 |
+| 2.11 | Focus-visible: override propio que devuelve anillo a `.hero form .form-control:focus-visible` (vendido: `angular .../main.css:1766`, `react .../main.css:1753`, `vue3 src/assets/css/main.css:1765`) y a `a`/`button` propios de `globals.css`/`main.css`/`base.css` (los 3) | Cypress/pa11y: `outline:none` sin `:focus-visible` replacement → grep manual en diffs = 0 |
+| 2.12 | **M8 carrito (los 3)**: borrar línea del carrito → confirmación Swal (coherente con logout 2.9) o ventana de undo; label "Quitar del carrito {título}" | test: click borrar → no muta el store hasta confirmar |
+| 2.13 | **M14 empty/loading/error states restantes**: Angular `categorias.component.html:3`+ts:24 y `home.component.html:9,30,50`; React `index.tsx:35-40` (error tragado) y `categorias.tsx:41-53`; Vue `HomeComponent.vue:33-43,52-64` y `CategoriasComponent.vue:4-13` | por proyecto: spec/test con fetch mock → lista vacía muestra empty state; reject muestra error con acción (retry/enlace) |
 
 **Gate de fase:** transversales en verde + greps 2.4/2.5/2.8 en cero + `pnpm a11y` con **menos issues que el baseline** (archivar diff de informes en el PR).
 
@@ -99,7 +103,7 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 | 3.4 | Errores inline con `role="alert"`/`aria-live="polite"` + `aria-describedby` al campo (registro los 3, acceso Angular/Vue) | test: tras submit inválido, `aria-describedby` apunta al mensaje |
 | 3.5 | **Angular** `registro.ts:44-46`: `alert()` nativo → SweetAlert2 (convención del proyecto) | grep `alert(` en src/app → 0 |
 | 3.6 | **React** guard de navegación con datos sin guardar en `registro.tsx` (Next Pages: `beforeunload`) | test: dirty + `beforeunload` → `preventDefault` |
-| 3.7 | Placeholders: ejemplo de patrón terminado en `…` (o eliminarlos si repiten el label) | revisión en el PR + tests de snapshot de formulario |
+| 3.7 | Placeholders: ejemplo de patrón terminado en `…` (o eliminarlos si repiten el label) | revisión en el PR + tests de snapshot de formulario. **Ojo mobile**: el `autofocus` de `vue3/AccesoComponent.vue:9` se retira en esta fase |
 
 **Gate de fase:** transversales + tests nuevos + `pnpm a11y` sin regresión (pa11y sí cubre label/autocomplete básico).
 
@@ -113,7 +117,7 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 2. Aplicar en: carrito (precio/total + `font-variant-numeric: tabular-nums` en columna de importes), curso, categoria, valoracion, home (los 3) — tabla M6 del informe.
 3. `lang="es"`: `angular/src/index.html`, `react/pages/_document.tsx:7`, `vue3/index.html:2`. **Verificación:** grep `lang="en"` → 0; test snapshot de `<Html>` (React).
 4. Copy: `…` por `...` (M10), tildes ("Categorías", "Últimas", "Estás"), Title Case en links/botones, labels/button texts específicos ("Iniciar sesión", "Quitar del carrito", "Finalizar compra"), quitar lipsum (Angular `slider:6-10`, Vue `Slider:8-10`), inglés→español (M11: labels login, footer).
-   - **Verificación:** grep `grep -rn '\.\.\.' src --include='*.html|*.tsx|*.vue'` → 0; grep "Email address|Password|All Rights Reserved" → 0 en templates; tests de componente que assertan textos de botones (ya creados en F3 se actualizan).
+   - **Verificación:** `grep -rn '\.\.\.' <src> --include='*.html' --include='*.tsx' --include='*.vue'` → 0 (grep no admite alternación `|` en `--include`); grep "Email address|Password|All Rights Reserved" → 0 en templates; tests de componente que assertan textos de botones (ya creados en F3 se actualizan).
 5. **React** `HeaderComponent.tsx:95`: `active` condicionado a `router.pathname` (URL refleja estado). **Verificación:** test por ruta.
 6. **Vue** `Slider:12`: `name="q"` en el input.
 
@@ -125,13 +129,15 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 |---|---|---|
 | 5.1 | **Vue** `base.css`: `color-scheme: light dark` en `:root` (según toggle) + `<meta name="theme-color">` en los 3 (valores: fondo real por tema; React `#7cc5d9` header) | grep `color-scheme` > 0 en Vue; `<meta name="theme-color"` en los 3 HTML raíz; captura visual manual adjunta al PR |
 | 5.2 | `transition: all` en el **CSS propio** (Vue `main.css:14`): listar propiedades. El `main.css` vendido (×6) NO se edita: si se percibe el problema, overrides en capa propia — registrar como deuda conocida si se pospone | grep `transition: all` en ficheros propios → 0 (vendor excluido) |
-| 5.3 | `@media (prefers-reduced-motion: reduce)` en capa propia: desactivar transiciones de color/theme (Vue `base.css:65-67`) y animaciones del template que el usuario ve (preloader/pulsado) | test: matchMedia mock → las reglas existen (assert sobre CSS string) o revisión manual documentada en PR con captura |
-| 5.4 | `touch-action: manipulation` + `-webkit-tap-highlight-color` en `button, a, input` (los 3, capa propia) | grep > 0 ×3 |
+| 5.3 | `@media (prefers-reduced-motion: reduce)` en capa propia: desactivar transiciones de color/theme (Vue `base.css:65-67`) y animaciones del template que el usuario ve (preloader/pulsado; los 3 comparten keyframes en el vendido) | grep `prefers-reduced-motion` > 0 en capa propia ×3 + captura manual con el emulador de OS en modo reducido adjunta al PR |
+| 5.4 | `touch-action: manipulation` + `-webkit-tap-highlight-color` en `button, a, input` (los 3, capa propia); `env(safe-area-inset-*)` en header/footer full-bleed; `overscroll-behavior: contain` donde haya scroll anidado (el modal es Swal: heredar su handling, documentar si hace falta) | grep `touch-action`/`safe-area-inset` > 0 ×3 |
 | 5.5 | **React**: eliminar `styles/external.css` (duplicado de los `<link>` de `_document`) y dejar una sola fuente de verdad | `next build` + test e2e de estilos (capturas de las 8 URLs pa11y siguen sin errores de CSS en consola); grep `@import` → 0 |
 | 5.6 | **React**: dedupe `globals.css` (`.pagina-datos`, `.icono-carrito` con tamaño único) | grep de selectores duplicados → 0 |
-| 5.7 | Imágenes: `width/height` en `<img>` Angular/Vue (logo, 404, slider); React `priority` en above-fold (logo, 404) | test de componente: atributos presentes; Lighthouse/hydration no aplica |
+| 5.7 | Imágenes: `width/height` en `<img>` Angular/Vue (logo, 404, slider); React `priority` en above-fold (logo, 404). **Caveat:** `next.config.js` tiene `images.unoptimized: true` → `priority` solo aporta `fetchpriority`; width/height hay que ponerlos a mano | test de componente: atributos presentes |
 | 5.8 | **Angular** `index.html:14,16`: `defer` en scripts vendor (verificar que `main.js` del template inicializa tras DOMContentLoaded) | smoke e2e: menú móvil y dropdown funcionan con `defer` (tests de F2 2.1 cubren el toggle) |
 | 5.9 | clamp/`min-w-0` en contenido UGC (M15, los 3) | test de componente con título de 200 chars → sin overflow en el DOM (class aplicada) |
+| 5.10 | Fuentes: `<link rel="preconnect">` a dominios de assets + `font-display: swap` propio sobre el vendido (React `all.min.css` usa `block`; Vue referencia Inter sin servirla — `base.css:69` y `index.html`) | grep `preconnect` > 0; revisión del waterfall en la captura de F5 |
+| 5.11 | Menores opcionales (deuda si se posponen, declararlo en el PR): React `className=""`/spans vacíos (`valoracion/[id].tsx:31-33`), flash de loading + `cartState` duplicado (`carrito.tsx:12-25`); Angular `*ngFor` sin `trackBy` (6 listas); `HomePageData` recreado (`index.tsx:49-53`) | greps propios de cada fichero + suite verde |
 
 **Gate de fase:** transversales + greps de la tabla + `pnpm a11y` y `next build`/`pnpm run build` sin regresión.
 
