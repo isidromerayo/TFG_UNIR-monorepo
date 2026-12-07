@@ -3,7 +3,7 @@
 ## 1. Limpieza de código muerto (NgModule)
 
 - [x] 1.1 Borrar `src/app/app.module.ts` y verificar que no quedan referencias (`grep -rn "AppModule" angular/src` vacío salvo definiciones propias ya eliminadas); `pnpm run build` en verde
-- [x] 1.2 Convertir `src/app/app-routing.module.ts` en `src/app/app.routes.ts` (sólo el array `routes`, sin la clase `AppRoutingModule`) y actualizar el import en `src/main.ts`; verificar `pnpm run build` y `pnpm run test-headless` (181 tests, 0 fallos)
+- [x] 1.2 Convertir `src/app/app-routing.module.ts` en `src/app/app.routes.ts` (sólo el array `routes`, sin la clase `AppRoutingModule`) y actualizar el import en `src/main.ts`; verificar `pnpm run build` y `pnpm run test-headless` (213 tests, 0 fallos)
 
 ## 2. Lazy loading de las 12 rutas
 
