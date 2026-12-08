@@ -52,6 +52,12 @@ grep -rn 'prefers-reduced-motion\|overscroll-behavior\|touch-action\|color-schem
 
 **Criterio de salida:** baseline archivado en la rama `chore/ui-baseline` (PR docs-only) o adjunto al PR de F1. Los conteos de greps quedan registrados en este fichero al completar F0.
 
+**Conteos F0 (completado 2026-12-08, archivo en `docs/reviews/baseline-2026-12-07/`):**
+
+- a11y (pa11y-ci WCAG2AA): angular 8/8 passes, react 8/8, vue3 8/8 — **0 errores** en los 3 (informes en `a11y/<proyecto>/`, regla de no-regresión = mantener 0).
+- Suites: angular 217/217 (Karma), react 173/173 (27 suites Jest), vue3 121/121 (23 ficheros Vitest) — ver `suites.md`.
+- Greps (ver `greps.md` para matices): `...` Angular html = 5 · `sr-only` = 2 · `mobile-nav-toggle` markup = 6 (referencia, no métrica) · `<h1` headers = 3 · `lang="en"` raíz = 2 · `transition: all`/`outline: none` capa propia = 0 literal (forma real: `transition:` en vue3 `main.css:14`/`base.css:65`) · `Intl.` = 0 (esperado →) · reglas ausentes sin vendor = 0 reales (1 falso positivo `prefers-color-scheme`).
+
 ## Fase 1 — P0: bugs funcionales, crashes y hydration (12 hallazgos)
 
 Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable aquí):

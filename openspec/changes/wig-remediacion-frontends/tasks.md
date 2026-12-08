@@ -2,9 +2,9 @@
 
 ## 1. F0 — Baseline (PR docs-only `chore/ui-baseline`)
 
-- [ ] 1.1 Ejecutar `./scripts/a11y-audit.sh` (backend en :8080 via `backend/scripts/podman-pod.sh start`) y archivar los informes HTML de `reports/a11y/` en `docs/reviews/baseline-2026-12-07/`; verificación: 3 informes presentes con conteo total de issues registrado en este change
-- [ ] 1.2 Archivar los conteos de las suites de los 3 proyectos (test total/pasando por proyecto: `pnpm run test-headless`, `pnpm test-headless`, `pnpm test-headless`) en `docs/reviews/baseline-2026-12-07/suites.md`; verificación: fichero commiteado con fechas y comandos
-- [ ] 1.3 Ejecutar los greps de baseline del plan F0.2 (patrones a eliminar: `...`, `sr-only`, `mobile-nav-toggle`, `<h1` en header, `lang="en"`, `transition: all`/`outline: none` en capa propia; reglas ausentes: `Intl.`, `prefers-reduced-motion`/`overscroll-behavior`/`touch-action`/`color-scheme`/`theme-color`/`safe-area-inset`) y guardar salidas en `docs/reviews/baseline-2026-12-07/greps.md`; verificación: cada grep con su conteo inicial registrado y los conteos copiados en la sección "Criterio de salida" del plan
+- [x] 1.1 Ejecutar `./scripts/a11y-audit.sh` (backend en :8080 via `backend/scripts/podman-pod.sh start`) y archivar los informes HTML de `reports/a11y/` en `docs/reviews/baseline-2026-12-07/`; verificación: 3 informes presentes con conteo total de issues registrado en este change
+- [x] 1.2 Archivar los conteos de las suites de los 3 proyectos (test total/pasando por proyecto: `pnpm run test-headless`, `pnpm test-headless`, `pnpm test-headless`) en `docs/reviews/baseline-2026-12-07/suites.md`; verificación: fichero commiteado con fechas y comandos
+- [x] 1.3 Ejecutar los greps de baseline del plan F0.2 (patrones a eliminar: `...`, `sr-only`, `mobile-nav-toggle`, `<h1` en header, `lang="en"`, `transition: all`/`outline: none` en capa propia; reglas ausentes: `Intl.`, `prefers-reduced-motion`/`overscroll-behavior`/`touch-action`/`color-scheme`/`theme-color`/`safe-area-inset`) y guardar salidas en `docs/reviews/baseline-2026-12-07/greps.md`; verificación: cada grep con su conteo inicial registrado y los conteos copiados en la sección "Criterio de salida" del plan
 - [ ] 1.4 Crear PR docs-only con el baseline (squash, Conventional Commits `chore(docs):`) y fusionar con todos los checks en verde; verificación: PR fusionado en el monorepo y puntero de docs actualizado
 
 ## 2. F1 — P0: bugs funcionales, crashes y hydration
