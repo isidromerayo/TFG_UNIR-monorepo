@@ -22,7 +22,7 @@ Prueba nueva **primero** en cada fix (TDD; ver `design.md` D8). Ramas `fix/ui-f1
 - [ ] 2.9 **Angular** hueco del plan: eliminar `<div class="row gy-4">` vacío en `slider.component.html:17-19` (markup muerto); verificación: grep del selector vacío → 0 y `pnpm run build` sin cambios de template roto
 - [ ] 2.10 **React** `HeaderComponent.tsx:70`: `getToken()` fuera del render (estado inicial neutro + `useEffect`, diseño D5); verificación: Jest — primer render coincide con markup SSR; Cypress component — "Privado" aparece tras hidratar
 - [ ] 2.11 **React** `HeaderComponent.tsx:79-80`: header siempre renderizado, loading solo en el bloque dinámico con `role="status"` (D5); verificación: test — con `loading=true` el `<nav>` sigue en el DOM
-- [ ] 2.12 **React** GSSP: crear `utils/serverFetch.ts` (D4) y aplicar `res.ok` en `categoria/[id].tsx:71-75`, `valoracion/[id].tsx:57-63` y **hueco del plan** `curso/[id].tsx:22,61` (distinguir fallo de red de 404 + enlace de retorno); verificación: Jest con fetch mock — 404 → `notFound`, error de red → props de error con enlace, sin crash
+- [ ] 2.12 **React** errores de datos: crear `utils/serverFetch.ts` (D4) y validar `res.ok` en los GSSP de `categoria/[id].tsx:71-75` y `valoracion/[id].tsx:57-63` (404 → `notFound`, fallo de red → props de error); **hueco del plan** `curso/[id].tsx` — fetch cliente en `useEffect:22-26`, sin GSSP y con `res.ok` ya presente: distinguir fallo de red de 404 en un estado de error + enlace de retorno; verificación: Jest con fetch mock — 404 → `notFound`/"no encontrado", error de red → mensaje de error con enlace, sin crash
 - [ ] 2.13 **React** promesas flotantes en `acceso.tsx:40`, `registro.tsx:55`, `carrito.tsx:41,50`, `HeaderComponent.tsx:76`: `await`/`void` (S9383); verificación: lint/Sonar sin S9383 en ficheros tocados
 - [ ] 2.14 Gate F1: abrir y fusionar los 3 PRs `fix/ui-f1-*` con transversales en verde (lint, tests, build del proyecto; single test con los comandos del AGENTS.md), `pnpm a11y` local sin nuevas issues vs baseline, punteros de submódulo actualizados y `./scripts/test-all.sh` en verde; verificación: 3 PRs fusionados con TODOS los checks en verde (no-requeridos incluidos)
 
@@ -30,7 +30,7 @@ Prueba nueva **primero** en cada fix (TDD; ver `design.md` D8). Ramas `fix/ui-f1
 
 Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan de `main` tras fusionar F1 (D1).
 
-- [ ] 3.1 Hamburguesa → `<button>` con estado en el componente (D2: `aria-label`/`aria-expanded`/`aria-controls`, clases del vendor sin editar `main.js`, inspeccionar interferencia del listener vendido); verificación: test de componente ×3 — es BUTTON, alterna `aria-expanded`; tab+Enter abre el menú
+- [ ] 3.1 Hamburguesa → `<button type="button" class="mobile-nav-toggle">` conservando los `<i class="mobile-nav-show/hide">` (D2: el vendor `main.js` conserva el toggle de clases; el componente solo sincroniza `aria-expanded`/`aria-label` tras el click, sin editar `main.js`); verificación: test de componente ×3 — es BUTTON, `aria-expanded` alterna en click; tab+Enter abre el menú
 - [ ] 3.2 Jerarquía de encabezados: logo `<h1>`→`<span>`, quitar `<h1>` del header, exactamente 1 `<h1>` por ruta (promocionar titular del hero; en Vue el `<h2>` del `SliderComponent.vue:7` pasa a `<h1>`, secciones `<h2>`, h4→`<h3>`); verificación: grep `<h1` en headers → 0; test por ruta ×3 con ≤1 `h1` y orden de headings
 - [ ] 3.3 Enlace carrito: texto visible fuera del `<i aria-hidden>`, quitar `title="carito de la compra"`; verificación: test ×3 — accessible name del link === "Carrito"
 - [ ] 3.4 `aria-hidden="true"` en todos los iconos decorativos (lista M5 del informe); verificación: grep `<i class="bi` sin `aria-hidden` → 0 en templates de los 3
@@ -89,4 +89,4 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 ## Workflow follow-up
 
 - Fusionar cada PR solo con TODOS los checks en verde (incluidos no-requeridos: Codacy ESLint9, CodeQL, Sonar) — política del AGENTS.md.
-- Archivear este change (`/opsx-archive`) tras cumplir 7.1/7.2 y verificar el spec principal resultante `frontend/ui-guidelines`.
+- Archivar este change (`/opsx-archive`) tras cumplir 7.1/7.2 y verificar el spec principal resultante `frontend/ui-guidelines`.

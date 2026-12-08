@@ -9,7 +9,7 @@ La auditoría `docs/reviews/2026-12-07-web-interface-guidelines-frontends.md` do
 - Remediación completa del informe WIG en `angular/`, `react/` y `vue3/`, en 6 fases secuenciales por severidad, con 1 rama + 1 PR por proyecto y fase (15 PRs de código + 1 PR docs de baseline).
 - **F0 baseline**: archivar salidas de `./scripts/a11y-audit.sh`, conteos de suites y greps mecánicos como referencia de no-regresión.
 - **F1 P0**: 12 fixes funcionales (guards de estado en Vue/Angular, `res.ok` en GSSP de React, hidratación del header, promesas flotantes, `router.replace` en Vue) — más dos huecos detectados al trazar el plan contra el informe y que se añaden a este change:
-  - `react/pages/curso/[id].tsx:22,61`: distinguir fallo de red de 404 en GSSP + enlace de retorno (hallazgo 2.2 del informe, ausente en el plan).
+  - `react/pages/curso/[id].tsx` (fetch cliente en `useEffect`, sin GSSP): distinguir fallo de red de 404 + enlace de retorno (hallazgo 2.2 del informe, ausente en el plan).
   - `angular slider.component.html:17-19`: eliminar el `<div class="row gy-4">` vacío (markup muerto, hallazgo 2.1, ausente en el plan).
 - **F2 P1**: accesibilidad estructural espejada en los 3 (menú hamburguesa como `<button>` con estado en componente, un solo `<h1>` por ruta, iconos decorativos `aria-hidden`, `visually-hidden`, dropdowns accesibles por foco, skip-link, `role="status"` en loading, confirmación Swal en logout/borrar-del-carrito, errores con contraste y acción).
 - **F3 P2**: formularios (atributos `autocomplete`/`spellcheck`, submit activo con errores inline + foco al primer error, sin doble-submit, `alert()` → SweetAlert2, guard de navegación con datos sin guardar).
