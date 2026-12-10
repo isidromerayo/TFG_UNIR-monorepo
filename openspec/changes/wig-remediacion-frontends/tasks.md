@@ -58,12 +58,12 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 
 ## 5. F4 — P3: i18n, copy y formato (`Intl`)
 
-- [ ] 5.1 Helpers `Intl` por proyecto (D6) — Angular pipes `formatoMoneda`/`formatoFecha`, React `utils/format.ts`, Vue `src/utils/format.ts`; verificación: unit tests ×3 de los helpers (0, decimales, null/undefined)
-- [ ] 5.2 Aplicar helpers en carrito (precio/total + `font-variant-numeric: tabular-nums` en columna de importes), curso, categoria, valoracion y home (×3, tabla M6 del informe); verificación: grep `{{ *item.precio }}`/`{product.precio}`/`fechaCreacion }}` sin helper → 0; tests de componente assertan "12,50 €" y fecha legible
-- [ ] 5.3 `lang="es"`: `angular/src/index.html`, `react/pages/_document.tsx:7`, `vue3/index.html:2`; verificación: grep `lang="en"` → 0; test snapshot de `<Html>` (React)
-- [ ] 5.4 Copy: `…` por `...`, tildes ("Categorías", "Últimas", "Estás"), Title Case en links/botones, labels específicos ("Iniciar sesión", "Quitar del carrito", "Finalizar compra"), quitar lipsum (Angular `slider:6-10`, Vue `Slider:8-10`), inglés→español (M11: labels login, footer) — ×3, actualizando en la misma tarea los tests de F2/F3 que assertan copy; verificación: `grep -rn '\.\.\.' <src> --include='*.html' --include='*.tsx' --include='*.vue'` → 0 por proyecto; grep "Email address|Password|All Rights Reserved" → 0 en templates; suite completa verde
-- [ ] 5.5 **React** `HeaderComponent.tsx:95`: `active` condicionado a `router.pathname`; verificación: test por ruta — solo el link de la ruta actual lleva `active`
-- [ ] 5.6 **Vue** `Slider:12`: `name="q"` en el input de búsqueda; verificación: test — el input tiene `name`
+- [x] 5.1 Helpers `Intl` por proyecto (D6) — Angular pipes `formatoMoneda`/`formatoFecha`, React `utils/format.ts`, Vue `src/utils/format.ts`; verificación: unit tests ×3 de los helpers (0, decimales, null/undefined)
+- [x] 5.2 Aplicar helpers en carrito (precio/total + `font-variant-numeric: tabular-nums` en columna de importes), curso, categoria, valoracion y home (×3, tabla M6 del informe); verificación: grep `{{ *item.precio }}`/`{product.precio}`/`fechaCreacion }}` sin helper → 0; tests de componente assertan "12,50 €" y fecha legible
+- [x] 5.3 `lang="es"`: `angular/src/index.html`, `react/pages/_document.tsx:7`, `vue3/index.html:2`; verificación: grep `lang="en"` → 0; test snapshot de `<Html>` (React)
+- [x] 5.4 Copy: `…` por `...`, tildes ("Categorías", "Últimas", "Estás"), Title Case en links/botones, labels específicos ("Iniciar sesión", "Quitar del carrito", "Finalizar compra"), quitar lipsum (Angular `slider:6-10`, Vue `Slider:8-10`), inglés→español (M11: labels login, footer) — ×3, actualizando en la misma tarea los tests de F2/F3 que assertan copy; verificación: `grep -rn '\.\.\.' <src> --include='*.html' --include='*.tsx' --include='*.vue'` → 0 por proyecto; grep "Email address|Password|All Rights Reserved" → 0 en templates; suite completa verde
+- [x] 5.5 **React** `HeaderComponent.tsx:95`: `active` condicionado a `router.pathname`; verificación: test por ruta — solo el link de la ruta actual lleva `active`
+- [x] 5.6 **Vue** `Slider:12`: `name="q"` en el input de búsqueda; verificación: test — el input tiene `name`
 - [ ] 5.7 Gate F4: 3 PRs `fix/ui-f4-*` fusionados con transversales en verde + greps 5.2/5.3/5.4 en cero + suite completa; verificación: PRs fusionados sin checks pendientes
 
 ## 6. F5 — P4: CSS, tema y rendimiento de carga
