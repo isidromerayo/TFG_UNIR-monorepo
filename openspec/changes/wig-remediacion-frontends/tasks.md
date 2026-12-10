@@ -47,13 +47,13 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 
 ## 4. F3 — P2: formularios
 
-- [ ] 4.1 `autocomplete` en todos los campos (×3): login `username`/`current-password`, registro `given-name`/`family-name`/`email`, búsqueda `off`, datos `name`/`email`; verificación: test de componente — atributo presente en cada input; grep `<input` sin `autocomplete` → 0 en formularios
-- [ ] 4.2 `spellcheck="false"` en inputs de email (×3); verificación: grep + test de atributo
-- [ ] 4.3 Submit seguro (×3): spinner y bloqueo solo durante la petición; Angular quitar `[disabled]="f.invalid"` de `registro:50` + foco al primer error; Vue `Registro:45` usar el `loading` existente (y resetearlo); React `isSubmitting`; verificación: test con servicio mock lento — segundo click no repite la llamada; spec Angular — submit inválido muestra errores y enfoca el primero
-- [ ] 4.4 Errores inline accesibles (×3): `role="alert"`/`aria-live="polite"` + `aria-describedby` al campo (registro los 3, acceso Angular/Vue); verificación: test — tras submit inválido el `aria-describedby` apunta al mensaje visible
-- [ ] 4.5 **Angular** `registro.ts:44-46`: `alert()` nativo → SweetAlert2; verificación: grep `alert(` en `src/app` → 0; spec — el feedback usa Swal
-- [ ] 4.6 **React** `registro.tsx`: guard de navegación con datos sin guardar (`beforeunload` en Next Pages); verificación: test — dirty + `beforeunload` → `preventDefault`
-- [ ] 4.7 Placeholders/copy de campos (×3): ejemplo de patrón terminado en `…` o eliminar si repiten label; retirar `autofocus` de `vue3/AccesoComponent.vue:9`; verificación: revisión del diff en el PR + tests de snapshot de formulario actualizados
+- [x] 4.1 `autocomplete` en todos los campos (×3): login `username`/`current-password`, registro `given-name`/`family-name`/`email`, búsqueda `off`, datos `name`/`email`; verificación: test de componente — atributo presente en cada input; grep `<input` sin `autocomplete` → 0 en formularios
+- [x] 4.2 `spellcheck="false"` en inputs de email (×3); verificación: grep + test de atributo
+- [x] 4.3 Submit seguro (×3): spinner y bloqueo solo durante la petición; Angular quitar `[disabled]="f.invalid"` de `registro:50` + foco al primer error; Vue `Registro:45` usar el `loading` existente (y resetearlo); React `isSubmitting`; verificación: test con servicio mock lento — segundo click no repite la llamada; spec Angular — submit inválido muestra errores y enfoca el primero
+- [x] 4.4 Errores inline accesibles (×3): `role="alert"`/`aria-live="polite"` + `aria-describedby` al campo (registro los 3, acceso Angular/Vue); verificación: test — tras submit inválido el `aria-describedby` apunta al mensaje visible
+- [x] 4.5 **Angular** `registro.ts:44-46`: `alert()` nativo → SweetAlert2; verificación: grep `alert(` en `src/app` → 0; spec — el feedback usa Swal
+- [x] 4.6 **React** `registro.tsx`: guard de navegación con datos sin guardar (`beforeunload` en Next Pages); verificación: test — dirty + `beforeunload` → `preventDefault`
+- [x] 4.7 Placeholders/copy de campos (×3): ejemplo de patrón terminado en `…` o eliminar si repiten label; retirar `autofocus` de `vue3/AccesoComponent.vue:9`; verificación: revisión del diff en el PR + tests de snapshot de formulario actualizados
 - [ ] 4.8 Gate F3: 3 PRs `fix/ui-f3-*` fusionados con transversales en verde, tests nuevos pasando, `pnpm a11y` sin regresión vs F2 + punteros de submódulo al día; verificación: PRs fusionados sin checks pendientes
 
 ## 5. F4 — P3: i18n, copy y formato (`Intl`)
