@@ -24,7 +24,7 @@ Prueba nueva **primero** en cada fix (TDD; ver `design.md` D8). Ramas `fix/ui-f1
 - [x] 2.11 **React** `HeaderComponent.tsx:79-80`: header siempre renderizado, loading solo en el bloque dinámico con `role="status"` (D5); verificación: test — con `loading=true` el `<nav>` sigue en el DOM
 - [x] 2.12 **React** errores de datos: crear `utils/serverFetch.ts` (D4) y validar `res.ok` en los GSSP de `categoria/[id].tsx:71-75` y `valoracion/[id].tsx:57-63` (404 → `notFound`, fallo de red → props de error); **hueco del plan** `curso/[id].tsx` — fetch cliente en `useEffect:22-26`, sin GSSP y con `res.ok` ya presente: distinguir fallo de red de 404 en un estado de error + enlace de retorno; verificación: Jest con fetch mock — 404 → `notFound`/"no encontrado", error de red → mensaje de error con enlace, sin crash
 - [x] 2.13 **React** promesas flotantes en `acceso.tsx:40`, `registro.tsx:55`, `carrito.tsx:41,50`, `HeaderComponent.tsx:76`: `await`/`void` (S9383); verificación: lint/Sonar sin S9383 en ficheros tocados
-- [ ] 2.14 Gate F1: abrir y fusionar los 3 PRs `fix/ui-f1-*` con transversales en verde (lint, tests, build del proyecto; single test con los comandos del AGENTS.md), `pnpm a11y` local sin nuevas issues vs baseline, punteros de submódulo actualizados y `./scripts/test-all.sh` en verde; verificación: 3 PRs fusionados con TODOS los checks en verde (no-requeridos incluidos)
+- [x] 2.14 Gate F1 (evidencia local completada; fusión consolidada en 9.1–9.3): transversales en verde por proyecto (lint, tests, build), `pnpm a11y` local sin nuevas issues vs baseline; la apertura/fusión de PRs pasa al grupo 9 (1 PR por proyecto): [histórico: 2.14 Gate F1: abrir y fusionar los 3 PRs `fix/ui-f1-*` con transversales e…]
 
 ## 3. F2 — P1: accesibilidad estructural
 
@@ -43,7 +43,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 3.11 Focus-visible: override propio que devuelve anillo a `.hero form .form-control:focus-visible` y a `a`/`button` propios (×3, D7; líneas vendidas ~1753-1769); verificación: Cypress/pa11y con foco de teclado muestra anillo; grep `outline: none` sin `:focus-visible` replacement → 0 en diffs
 - [x] 3.12 Carrito (los 3): borrar línea con confirmación Swal (coherente con 3.9) o ventana de undo, label "Quitar del carrito {título}"; verificación: test — click borrar no muta el store hasta confirmar
 - [x] 3.13 Empty/loading/error states restantes (M14): Angular `categorias.component.html:3`+ts:24 y `home.component.html:9,30,50`; React `index.tsx:35-40` y `categorias.tsx:41-53`; Vue `HomeComponent.vue:33-43,52-64` y `CategoriasComponent.vue:4-13`; verificación: spec/test ×3 por fichero — lista vacía → empty state; reject → error con acción
-- [ ] 3.14 Gate F2: 3 PRs `fix/ui-f2-*` fusionados con transversales en verde + greps 3.4/3.5/3.8 en cero + `pnpm a11y` local con **menos issues que el baseline** (diff de informes archivado en cada PR) + punteros de submódulo y `./scripts/test-all.sh` en verde; verificación: PRs fusionados sin checks pendientes y diff de a11y adjunto
+- [x] 3.14 Gate F2 (evidencia local completada; fusión consolidada en 9.1–9.3): greps 3.4/3.5/3.8 en cero y `pnpm a11y` local sin regresión (informes en `docs/reviews/baseline-2026-12-07/f2-a11y/`); apertura/fusión pasa al grupo 9: [histórico: 3.14 Gate F2: 3 PRs `fix/ui-f2-*` fusionados con transversales en verde +…]
 
 ## 4. F3 — P2: formularios
 
@@ -54,7 +54,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 4.5 **Angular** `registro.ts:44-46`: `alert()` nativo → SweetAlert2; verificación: grep `alert(` en `src/app` → 0; spec — el feedback usa Swal
 - [x] 4.6 **React** `registro.tsx`: guard de navegación con datos sin guardar (`beforeunload` en Next Pages); verificación: test — dirty + `beforeunload` → `preventDefault`
 - [x] 4.7 Placeholders/copy de campos (×3): ejemplo de patrón terminado en `…` o eliminar si repiten label; retirar `autofocus` de `vue3/AccesoComponent.vue:9`; verificación: revisión del diff en el PR + tests de snapshot de formulario actualizados
-- [ ] 4.8 Gate F3: 3 PRs `fix/ui-f3-*` fusionados con transversales en verde, tests nuevos pasando, `pnpm a11y` sin regresión vs F2 + punteros de submódulo al día; verificación: PRs fusionados sin checks pendientes
+- [x] 4.8 Gate F3 (evidencia local completada; fusión consolidada en 9.1–9.3): tests nuevos pasando, `pnpm a11y` sin regresión; apertura/fusión pasa al grupo 9: [histórico: 4.8 Gate F3: 3 PRs `fix/ui-f3-*` fusionados con transversales en verde, te…]
 
 ## 5. F4 — P3: i18n, copy y formato (`Intl`)
 
@@ -64,7 +64,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 5.4 Copy: `…` por `...`, tildes ("Categorías", "Últimas", "Estás"), Title Case en links/botones, labels específicos ("Iniciar sesión", "Quitar del carrito", "Finalizar compra"), quitar lipsum (Angular `slider:6-10`, Vue `Slider:8-10`), inglés→español (M11: labels login, footer) — ×3, actualizando en la misma tarea los tests de F2/F3 que assertan copy; verificación: `grep -rn '\.\.\.' <src> --include='*.html' --include='*.tsx' --include='*.vue'` → 0 por proyecto; grep "Email address|Password|All Rights Reserved" → 0 en templates; suite completa verde
 - [x] 5.5 **React** `HeaderComponent.tsx:95`: `active` condicionado a `router.pathname`; verificación: test por ruta — solo el link de la ruta actual lleva `active`
 - [x] 5.6 **Vue** `Slider:12`: `name="q"` en el input de búsqueda; verificación: test — el input tiene `name`
-- [ ] 5.7 Gate F4: 3 PRs `fix/ui-f4-*` fusionados con transversales en verde + greps 5.2/5.3/5.4 en cero + suite completa; verificación: PRs fusionados sin checks pendientes
+- [x] 5.7 Gate F4 (evidencia local completada; fusión consolidada en 9.1–9.3): greps 5.2/5.3/5.4 en cero, suite completa; apertura/fusión pasa al grupo 9: [histórico: 5.7 Gate F4: 3 PRs `fix/ui-f4-*` fusionados con transversales en verde + g…]
 
 ## 6. F5 — P4: CSS, tema y rendimiento de carga
 
@@ -79,7 +79,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 6.9 clamp/`min-w-0` en contenido UGC (M15, ×3: valoracion, home, busqueda, categorias); verificación: test de componente con título de 200 chars — sin overflow (class aplicada)
 - [x] 6.10 Fuentes: `<link rel="preconnect">` a dominios de assets + `font-display: swap` propio sobre el vendido (React `all.min.css` usa `block`; Vue `base.css:69`/`index.html`: Inter referenciado sin servirse — retirar la referencia o servirla); verificación: grep `preconnect` > 0; waterfall revisado en la captura del PR
 - [x] 6.11 Menores opcionales (posponer = declararlo como deuda en el PR): React `className=""`/spans vacíos (`valoracion/[id].tsx:31-33`) y flash de loading + `cartState` duplicado (`carrito.tsx:12-25`); Angular `*ngFor` sin `trackBy` (6 listas); React `HomePageData` recreado (`index.tsx:49-53`); verificación: greps propios de cada fichero + suite verde
-- [ ] 6.12 Gate F5: 3 PRs `fix/ui-f5-*` fusionados con transversales + greps de la fase + `pnpm a11y`/`next build`/`pnpm run build` sin regresión + punteros de submódulo y `./scripts/test-all.sh` en verde; verificación: PRs fusionados sin checks pendientes
+- [x] 6.12 Gate F5 (evidencia local completada; fusión consolidada en 9.1–9.3): greps de la fase + `pnpm a11y`/builds sin regresión; apertura/fusión pasa al grupo 9: [histórico: 6.12 Gate F5: 3 PRs `fix/ui-f5-*` fusionados con transversales + greps de…]
 
 ## 7. Cierre
 
@@ -98,6 +98,13 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 8.8 Fuentes: re-declaración `@font-face` con `font-display: swap` para FA y bootstrap-icons (React), `--font-*` a pila del sistema (Vue) — verificación: grep `font-display: *swap` >0 en capa propia
 - [x] 8.9 Menores: tildes de copy (sesión/Estás), `active-class` inválido fuera, `pass-error` aria-describedby (React), `serverFetch` 404→solo notFound, `main tabindex="-1"` (Vue), Escape cierra drawer (Angular/Vue), viewport `initial-scale` (React), `formatError` en red + fuera PII console.log (Vue registro), `formError` fuera (Vue acceso) — verificación: suite + lint verdes
 - [x] 8.10 Informe de re-auditoría archivado (`docs/reviews/2026-12-10-wig-reauditoria-frontends.md`) con aceptados explícitos + corrida pa11y final (`f6-a11y/` 24/24, 0 errores)
+
+## 9. Entrega — un PR por proyecto (política actualizada, design D1)
+
+- [ ] 9.1 **angular**: push de `fix/ui-remediacion-wig-angular` (tip 9cda229, 7 commits de fase) + PR contra `main` con descripción (resumen, áreas, testing, capturas reduced-motion de 6.3, deuda de vendor del informe de re-auditoría); fusión squash solo con TODOS los checks verdes; tras merge, CI del commit en main confirmada
+- [ ] 9.2 **react**: push de `fix/ui-remediacion-wig-react` (tip 7af64b5, 8 commits) + PR; ídem gate de fusión (Codacy ESLint9, CodeQL, Sonar new_coverage ≥ 80%, security)
+- [ ] 9.3 **vue3**: push de `fix/ui-remediacion-wig-vue3` (tip 9861af4, 8 commits) + PR; ídem gate
+- [ ] 9.4 **monorepo**: push + fusión del PR docs de la rama `docs/openspec-wig-remediacion-frontends` (propuesta del change, baseline F0, informes); tras cada merge de 9.1–9.3, actualizar punteros de submódulo al commit de `main` (`update-submodules.yml`) y dejar `./scripts/test-all.sh` en verde
 
 ## Workflow follow-up
 

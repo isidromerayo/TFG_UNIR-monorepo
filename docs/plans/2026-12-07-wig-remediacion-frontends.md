@@ -11,7 +11,7 @@
 
 | Decisión | Elección |
 |---|---|
-| Unidades de trabajo | **1 rama + 1 PR por proyecto y fase** (`fix/ui-f1-<proyecto>`, …). 15 PRs de código + 1 PR docs de F0 (baseline); las fases son secuenciales por severidad, los 3 proyectos van en paralelo |
+| Unidades de trabajo | ~~1 rama + 1 PR por proyecto y fase~~ → **actualizado 2026-12-10: 1 PR por proyecto** (`fix/ui-remediacion-wig-<proyecto>`) conservando los commits de fase F1–F6 dentro de la rama + 1 PR docs del monorepo; las fases siguieron ejecutándose en orden con su evidencia por gate (design D1 del change) |
 | Política de ramas | La del AGENTS.md: nunca directo a `main`, squash + Conventional Commits, **NO-GO con ANY check en rojo/pendiente** (incluidos no-requeridos: Codacy ESLint9, CodeQL, Sonar) |
 | CSS vendido (`main.css`) | **No se toca el vendor**: los fixes M13 se hacen en la capa propia (`styles.css`/`globals.css`/`base.css`) con overrides específicos; documentar cada override. Excepción: eliminar reglas muertas duplicadas en `globals.css` (react) |
 | Gate de cobertura | Cada fix P0/P1 lleva **prueba nueva** (maintiene branches ≥ 80% exigido por Sonar) |

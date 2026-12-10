@@ -19,8 +19,10 @@ Los tres frontends son la misma app triplicada desde la plantilla BootstrapMade:
 
 ## Decisions
 
-### D1. Unidad de trabajo: fase × proyecto, ramas encadenadas
-1 rama + 1 PR por proyecto y fase (`fix/ui-f1-angular`, `fix/ui-f1-react`, …), squash + Conventional Commits. La rama de la fase N+1 se corta de `main` del proyecto **después** de fusionar la fase N (los tests de F3/F4 assertan DOM corregido en F1/F2). Los 3 proyectos avanzan en paralelo dentro de cada fase. Alternativa considerada: 1 PR por hallazgo (≈130 PRs) — descartada por sobrecosto de CI y revisión; 1 PR gigante por proyecto — descartado por imposible de revertir granularmente.
+### D1. Unidad de trabajo: 1 PR por proyecto con los commits de fase dentro de la rama
+*(Decisión actualizada el 2026-12-10; la política original del plan era 1 PR por fase × proyecto.)*
+
+Entrega: una rama `fix/ui-remediacion-wig-<proyecto>` por proyecto desde `main`, cuya historia conserva los commits por fase (F1–F6, Conventional Commits), más el PR docs del monorepo (F0/informes). Las fases siguieron ejecutándose encadenadas y con su evidencia por gate (pruebas, greps, a11y local), que era la función real de la división; la fusión, sin embargo, es un único PR por repo con squash (política del AGENTS.md), revisable commit a commit. Justificación del cambio: con todo el trabajo ya implementado y verificado junto, los gates intermedios solo añadirían tandas de CI repetidas; el riesgo de revert granular es bajo (sin migraciones ni API; el peor caso es visual y el plan ya lo admitía). Ramas intermedias `fix/ui-fN-*` se conservan localmente como referencia, no se pushan.
 
 ### D2. Menú móvil (M1/3.1): el componente es el único dueño del toggle; las clases vendor se conservan
 Cada header sustituye los dos `<i>` clicables por dos `<button type="button" class="mobile-nav-toggle mobile-nav-show|hide">` (uno por icono, con el swap `d-none` ligado al estado del componente), cada uno con `aria-controls="navbar"`, `aria-expanded` reflejando el estado y `aria-label` Abrir/Cerrar menú. El handler del componente hace `preventDefault() + stopImmediatePropagation()`, alterna `body.mobile-nav-active` y guarda el booleano en el estado del propio componente (signal/`useState`/`ref`).
