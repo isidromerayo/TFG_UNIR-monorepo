@@ -83,8 +83,21 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 
 ## 7. Cierre
 
-- [ ] 7.1 Re-ejecutar la auditoría `web-design-guidelines` sobre los 3 proyectos y archivar el informe en `docs/reviews/`; verificación: solo quedan hallazgos explícitamente aceptados (items de vendor no corregibles documentados en los PRs de F5) y los criterios de aceptación globales del plan F0–F5 se cumplen
+- [x] 7.1 Re-ejecutar la auditoría `web-design-guidelines` sobre los 3 proyectos y archivar el informe en `docs/reviews/`; verificación: solo quedan hallazgos explícitamente aceptados (items de vendor no corregibles documentados en los PRs de F5) y los criterios de aceptación globales del plan F0–F5 se cumplen
 - [ ] 7.2 Actualizar `docs/plans/2026-12-07-wig-remediacion-frontends.md` con los conteos finales vs baseline y enlazar este change como estado de ejecución; verificación: doc actualizado en el monorepo con PR docs fusionado
+
+## 8. F6 — Retoca detectada por la re-auditoría 7.1 (2026-12-10)
+
+- [x] 8.1 **Angular+React** submenús del drawer móvil alcanzables: `dropdown-active` gestionado por el componente bajo <1280px (click capturado + preventDefault; el vendor nunca binda en el SPA); +specs — verificación: test ×3 (móvil abre, escritorio no interfiere)
+- [x] 8.2 **React** regresión F5: `.error-form::before` solo con contenido (`:not(:empty)`) — verificación: registro sin "!" huérfano en DOM del test
+- [x] 8.3 **Vue** regresión F1: cadena `v-if/v-else-if/v-else` en CursoComponent (no pintar detalle con huecos durante carga) — verificación: spec guard
+- [x] 8.4 Estados error≠vacío+cargando con retry en las 12 vistas no cubiertas por 3.13 (categoria/busqueda/mis-cursos/valoracion ×3 proyectos; valoracion Angular con null-guards) — verificación: specs actualizados ×3
+- [x] 8.5 **React** SliderComponent: `void push` + `encodeURIComponent` + guard vacío (igual que Angular/Vue), `priority` en hero; **Vue** idem guard+encode — verificación: specs de slider reescritos
+- [x] 8.6 Contrastes AA en capas propias: `goldenrod/olivedrab/red` de `vue3/src/styles.css` y `logout-enlace` React — verificación: `pnpm a11y` 0 hallazgos (confirmado en corrida final)
+- [x] 8.7 `aria-hidden` retirado del `<i>` con bio del instructor (Angular) + comillas tipográficas UGC — verificación: grep de `aria-hidden` solo en iconos
+- [x] 8.8 Fuentes: re-declaración `@font-face` con `font-display: swap` para FA y bootstrap-icons (React), `--font-*` a pila del sistema (Vue) — verificación: grep `font-display: *swap` >0 en capa propia
+- [x] 8.9 Menores: tildes de copy (sesión/Estás), `active-class` inválido fuera, `pass-error` aria-describedby (React), `serverFetch` 404→solo notFound, `main tabindex="-1"` (Vue), Escape cierra drawer (Angular/Vue), viewport `initial-scale` (React), `formatError` en red + fuera PII console.log (Vue registro), `formError` fuera (Vue acceso) — verificación: suite + lint verdes
+- [x] 8.10 Informe de re-auditoría archivado (`docs/reviews/2026-12-10-wig-reauditoria-frontends.md`) con aceptados explícitos + corrida pa11y final (`f6-a11y/` 24/24, 0 errores)
 
 ## Workflow follow-up
 
