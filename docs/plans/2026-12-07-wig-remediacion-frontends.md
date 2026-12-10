@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-07
 **Origen:** informe `docs/reviews/2026-12-07-web-interface-guidelines-frontends.md`
 **Herramienta/modelo:** OpenCode (auditoría con skill `web-design-guidelines`)
-**Estado:** F0–F5 implementados localmente (2026-12-08/10) — ver `openspec/changes/wig-remediacion-frontends/tasks.md` para el detalle por tarea; pendientes gates de PR (1.4, 2.14, 3.14, 4.8, 5.7, 6.12) y cierre (7.1–7.2)
+**Estado:** F0–F6 implementados localmente (2026-12-08/10) — ver `openspec/changes/wig-remediacion-frontends/tasks.md`; re-auditoría 7.1 archivada en `docs/reviews/2026-12-10-wig-reauditoria-frontends.md` (10 hallazgos corregidos en F6, aceptados de vendor declarados). Pendientes: gates de PR (1.4, 2.14, 3.14, 4.8, 5.7, 6.12) y cierre 7.2 tras los merges
 
 ---
 
@@ -157,6 +157,8 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 4. `./scripts/a11y-audit.sh` del monorepo: hallazgos totales < baseline de F0, sin issues nuevas.
 5. Informe del skill re-ejecutado (`web-design-guidelines`) sobre los 3 proyectos: solo quedan aceptados explícitamente los items de vendor no corregibles, documentados en el PR de F5.
 6. Punteros de submódulos del monorepo actualizados y `./scripts/test-all.sh` en verde.
+
+**Conteos finales (2026-12-10, ramas locales f5+f6):** suites angular 249/249, react 201/201, vue 147/147 (+21/12/26 vs baseline F0); greps "esperar >0→0" en 0 y "reglas ausentes" presentes ×3 (ver `openspec/changes/wig-remediacion-frontends/tasks.md` §8 y `docs/reviews/2026-12-10-wig-reauditoria-frontends.md` §4); pa11y 24/24, 0 errores (baseline `f2-a11y/`, final `f6-a11y/`). Commits rama final: angular 9cda229, react 7af64b5, vue 9861af4.
 
 ## Orden y paralelismo
 
