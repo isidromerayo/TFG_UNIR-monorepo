@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-07
 **Origen:** informe `docs/reviews/2026-12-07-web-interface-guidelines-frontends.md`
 **Herramienta/modelo:** OpenCode (auditoría con skill `web-design-guidelines`)
-**Estado:** Planificado — implementación pendiente
+**Estado:** F0–F5 implementados localmente (2026-12-08/10) — ver `openspec/changes/wig-remediacion-frontends/tasks.md` para el detalle por tarea; pendientes gates de PR (1.4, 2.14, 3.14, 4.8, 5.7, 6.12) y cierre (7.1–7.2)
 
 ---
 
