@@ -97,7 +97,8 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 8.7 `aria-hidden` retirado del `<i>` con bio del instructor (Angular) + comillas tipográficas UGC — verificación: grep de `aria-hidden` solo en iconos
 - [x] 8.8 Fuentes: re-declaración `@font-face` con `font-display: swap` para FA y bootstrap-icons (React), `--font-*` a pila del sistema (Vue) — verificación: grep `font-display: *swap` >0 en capa propia
 - [x] 8.9 Menores: tildes de copy (sesión/Estás), `active-class` inválido fuera, `pass-error` aria-describedby (React), `serverFetch` 404→solo notFound, `main tabindex="-1"` (Vue), Escape cierra drawer (Angular/Vue), viewport `initial-scale` (React), `formatError` en red + fuera PII console.log (Vue registro), `formError` fuera (Vue acceso) — verificación: suite + lint verdes
-- [x] 8.10 Informe de re-auditoría archivado (`docs/reviews/2026-12-10-wig-reauditoria-frontends.md`) con aceptados explícitos + corrida pa11y final (`f6-a11y/` 24/24, 0 errores)
+- [x] 8.10 Copy "Logeado" → "Sesión iniciada correctamente" también en Angular/React (WARNING de la verificación pre-push; specs de acceso actualizados) y test de skip-link en `app.component.spec.ts` de Angular (WARNING D3) — suites 250/201 verdes
+- [x] 8.11 Informe de re-auditoría archivado (`docs/reviews/2026-12-10-wig-reauditoria-frontends.md`) con aceptados explícitos + corrida pa11y final (`f6-a11y/` 24/24, 0 errores)
 
 ## 9. Entrega — un PR por proyecto (política actualizada, design D1)
 
