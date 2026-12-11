@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-07
 **Origen:** informe `docs/reviews/2026-12-07-web-interface-guidelines-frontends.md`
 **Herramienta/modelo:** OpenCode (auditoría con skill `web-design-guidelines`)
-**Estado:** Planificado — implementación pendiente
+**Estado:** F0–F6 implementados localmente (2026-12-08/10) — ver `openspec/changes/wig-remediacion-frontends/tasks.md`; re-auditoría 7.1 archivada en `docs/reviews/2026-12-10-wig-reauditoria-frontends.md` (10 hallazgos corregidos en F6, aceptados de vendor declarados). Pendientes: gates de PR (1.4, 2.14, 3.14, 4.8, 5.7, 6.12) y cierre 7.2 tras los merges
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Decisión | Elección |
 |---|---|
-| Unidades de trabajo | **1 rama + 1 PR por proyecto y fase** (`fix/ui-f1-<proyecto>`, …). 15 PRs de código + 1 PR docs de F0 (baseline); las fases son secuenciales por severidad, los 3 proyectos van en paralelo |
+| Unidades de trabajo | ~~1 rama + 1 PR por proyecto y fase~~ → **actualizado 2026-12-10: 1 PR por proyecto** (`fix/ui-remediacion-wig-<proyecto>`) conservando los commits de fase F1–F6 dentro de la rama + 1 PR docs del monorepo; las fases siguieron ejecutándose en orden con su evidencia por gate (design D1 del change) |
 | Política de ramas | La del AGENTS.md: nunca directo a `main`, squash + Conventional Commits, **NO-GO con ANY check en rojo/pendiente** (incluidos no-requeridos: Codacy ESLint9, CodeQL, Sonar) |
 | CSS vendido (`main.css`) | **No se toca el vendor**: los fixes M13 se hacen en la capa propia (`styles.css`/`globals.css`/`base.css`) con overrides específicos; documentar cada override. Excepción: eliminar reglas muertas duplicadas en `globals.css` (react) |
 | Gate de cobertura | Cada fix P0/P1 lleva **prueba nueva** (maintiene branches ≥ 80% exigido por Sonar) |
@@ -51,6 +51,12 @@ grep -rn 'prefers-reduced-motion\|overscroll-behavior\|touch-action\|color-schem
 ```
 
 **Criterio de salida:** baseline archivado en la rama `chore/ui-baseline` (PR docs-only) o adjunto al PR de F1. Los conteos de greps quedan registrados en este fichero al completar F0.
+
+**Conteos F0 (completado 2026-12-08, archivo en `docs/reviews/baseline-2026-12-07/`):**
+
+- a11y (pa11y-ci WCAG2AA): angular 8/8 passes, react 8/8, vue3 8/8 — **0 errores** en los 3 (informes en `a11y/<proyecto>/`, regla de no-regresión = mantener 0).
+- Suites: angular 217/217 (Karma), react 173/173 (27 suites Jest), vue3 121/121 (23 ficheros Vitest) — ver `suites.md`.
+- Greps (ver `greps.md` para matices): `...` Angular html = 5 · `sr-only` = 2 · `mobile-nav-toggle` markup = 6 (referencia, no métrica) · `<h1` headers = 3 · `lang="en"` raíz = 2 · `transition: all`/`outline: none` capa propia = 0 literal (forma real: `transition:` en vue3 `main.css:14`/`base.css:65`) · `Intl.` = 0 (esperado →) · reglas ausentes sin vendor = 0 reales (1 falso positivo `prefers-color-scheme`).
 
 ## Fase 1 — P0: bugs funcionales, crashes y hydration (12 hallazgos)
 
@@ -151,6 +157,8 @@ Cada fix con su prueba nueva **primero** (TDD, obligatorio en backend y deseable
 4. `./scripts/a11y-audit.sh` del monorepo: hallazgos totales < baseline de F0, sin issues nuevas.
 5. Informe del skill re-ejecutado (`web-design-guidelines`) sobre los 3 proyectos: solo quedan aceptados explícitamente los items de vendor no corregibles, documentados en el PR de F5.
 6. Punteros de submódulos del monorepo actualizados y `./scripts/test-all.sh` en verde.
+
+**Conteos finales (2026-12-10, ramas locales f5+f6):** suites angular 249/249, react 201/201, vue 147/147 (+21/12/26 vs baseline F0); greps "esperar >0→0" en 0 y "reglas ausentes" presentes ×3 (ver `openspec/changes/wig-remediacion-frontends/tasks.md` §8 y `docs/reviews/2026-12-10-wig-reauditoria-frontends.md` §4); pa11y 24/24, 0 errores (baseline `f2-a11y/`, final `f6-a11y/`). Commits rama final: angular 9cda229, react 7af64b5, vue 9861af4.
 
 ## Orden y paralelismo
 
