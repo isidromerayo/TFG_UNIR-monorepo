@@ -102,9 +102,9 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 
 ## 9. Entrega — un PR por proyecto (política actualizada, design D1)
 
-- [ ] 9.1 **angular**: push de `fix/ui-remediacion-wig-angular` (tip 9cda229, 7 commits de fase) + PR contra `main` con descripción (resumen, áreas, testing, capturas reduced-motion de 6.3, deuda de vendor del informe de re-auditoría); fusión squash solo con TODOS los checks verdes; tras merge, CI del commit en main confirmada
-- [ ] 9.2 **react**: push de `fix/ui-remediacion-wig-react` (tip 7af64b5, 8 commits) + PR; ídem gate de fusión (Codacy ESLint9, CodeQL, Sonar new_coverage ≥ 80%, security)
-- [ ] 9.3 **vue3**: push de `fix/ui-remediacion-wig-vue3` (tip 9861af4, 8 commits) + PR; ídem gate
+- [x] 9.1 **angular**: push de `fix/ui-remediacion-wig-angular` (tip final 1282dd7) + PR #343 con descripción (resumen, áreas, testing, deuda de vendor del informe de re-auditoría); fusión squash con TODOS los checks verdes (incl. Sonar 0 issues) → main `e649960`; CI en main confirmada (push: Tests/CI/CodeQL/Security/SCA ✔; el cron diario `Imagen publicada` falló por 504 transitorio de Docker Hub, reencolado, no bloquea el merge)
+- [x] 9.2 **react**: push de `fix/ui-remediacion-wig-react` (tip final ff19c6d, incluye fix del spec Cypress obsoleto que mantenía Sonar en skipping) + PR #332; gate de fusión en verde (Codacy ESLint9, CodeQL, Sonar 0 abiertas, security) → main `3fd584a`; CI en main confirmada (todo ✔)
+- [x] 9.3 **vue3**: push de `fix/ui-remediacion-wig-vue3` (tip final c7e15eb) + PR #347; ídem gate en verde (Sonar 0 abiertas) → main `9ac7db2`; CI en main confirmada (todo ✔)
 - [ ] 9.4 **monorepo**: push + fusión del PR docs de la rama `docs/openspec-wig-remediacion-frontends` (propuesta del change, baseline F0, informes); tras cada merge de 9.1–9.3, actualizar punteros de submódulo al commit de `main` (`update-submodules.yml`) y dejar `./scripts/test-all.sh` en verde
 
 ## Workflow follow-up
