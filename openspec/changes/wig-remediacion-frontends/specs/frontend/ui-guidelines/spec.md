@@ -49,7 +49,7 @@ Toda página SHALL ofrecer un enlace "Saltar al contenido" como primer elemento 
 - **THEN** el primer elemento enfocado es el enlace "Saltar al contenido" y, al activarlo, el foco pasa a `#main`
 
 ### Requirement: Estados empty, loading y error reales en vistas de datos
-Toda sección alimentada por datos SHALL distinguir y renderizar estado vacío, carga y error; la carga SHALL anunciarse con `role="status"` en copy comprensible en español, y el error SHALL ofrecer una acción (reintentar o retorno).
+Toda sección alimentada por datos SHALL distinguir y renderizar estado vacío, carga y error; la carga SHALL anunciarse con un elemento `<output>` (papel `status` implícito) en copy comprensible en español, y el error SHALL ofrecer una acción (reintentar o retorno).
 
 #### Scenario: Categoría sin cursos
 - **GIVEN** una categoría cuyo listado resuelve vacío
@@ -62,7 +62,7 @@ Toda sección alimentada por datos SHALL distinguir y renderizar estado vacío, 
 
 #### Scenario: Loading anunciado
 - **WHEN** cualquier bloque de la página está cargando datos
-- **THEN** existe un nodo con `role="status"` cuyo texto es "Cargando…" (nunca "...Data Loading.....")
+- **THEN** existe un nodo `<output>` (papel `status` implícito) cuyo texto es "Cargando…" (nunca "...Data Loading.....")
 
 ### Requirement: Integridad del render en servidor (React)
 Las páginas de React con `getServerSideProps` SHALL validar la respuesta del backend antes de inyectar props, y el primer render del cliente SHALL coincidir con el HTML servido (sin leer `localStorage` durante el render).
