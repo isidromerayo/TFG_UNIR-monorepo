@@ -5,7 +5,7 @@
 - [x] 1.1 Ejecutar `./scripts/a11y-audit.sh` (backend en :8080 via `backend/scripts/podman-pod.sh start`) y archivar los informes HTML de `reports/a11y/` en `docs/reviews/baseline-2026-12-07/`; verificación: 3 informes presentes con conteo total de issues registrado en este change
 - [x] 1.2 Archivar los conteos de las suites de los 3 proyectos (test total/pasando por proyecto: `pnpm run test-headless`, `pnpm test-headless`, `pnpm test-headless`) en `docs/reviews/baseline-2026-12-07/suites.md`; verificación: fichero commiteado con fechas y comandos
 - [x] 1.3 Ejecutar los greps de baseline del plan F0.2 (patrones a eliminar: `...`, `sr-only`, `mobile-nav-toggle`, `<h1` en header, `lang="en"`, `transition: all`/`outline: none` en capa propia; reglas ausentes: `Intl.`, `prefers-reduced-motion`/`overscroll-behavior`/`touch-action`/`color-scheme`/`theme-color`/`safe-area-inset`) y guardar salidas en `docs/reviews/baseline-2026-12-07/greps.md`; verificación: cada grep con su conteo inicial registrado y los conteos copiados en la sección "Criterio de salida" del plan
-- [ ] 1.4 Crear PR docs-only con el baseline (squash, Conventional Commits `chore(docs):`) y fusionar con todos los checks en verde; verificación: PR fusionado en el monorepo y puntero de docs actualizado
+- [x] 1.4 Crear PR docs-only con el baseline (squash, Conventional Commits `chore(docs):`) y fusionar con todos los checks en verde; verificación: PR fusionado en el monorepo y puntero de docs actualizado → consolidado en PR #50 (`docs(wig): change OpenSpec, baseline F0 y re-auditoría…`), fusionado squash en main `e10293f` con checks en verde
 
 ## 2. F1 — P0: bugs funcionales, crashes y hydration
 
@@ -84,7 +84,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 ## 7. Cierre
 
 - [x] 7.1 Re-ejecutar la auditoría `web-design-guidelines` sobre los 3 proyectos y archivar el informe en `docs/reviews/`; verificación: solo quedan hallazgos explícitamente aceptados (items de vendor no corregibles documentados en los PRs de F5) y los criterios de aceptación globales del plan F0–F5 se cumplen
-- [ ] 7.2 Actualizar `docs/plans/2026-12-07-wig-remediacion-frontends.md` con los conteos finales vs baseline y enlazar este change como estado de ejecución; verificación: doc actualizado en el monorepo con PR docs fusionado
+- [x] 7.2 Actualizar `docs/plans/2026-12-07-wig-remediacion-frontends.md` con los conteos finales vs baseline y enlazar este change como estado de ejecución; verificación: doc actualizado en el monorepo con PR docs fusionado → plan en estado EJECUTADO Y FUSIONADO, fusionado en #50 (`e10293f`)
 
 ## 8. F6 — Retoca detectada por la re-auditoría 7.1 (2026-12-10)
 
@@ -105,7 +105,7 @@ Fix espejo en los 3 proyectos salvo indicación. Ramas `fix/ui-f2-*`; se cortan 
 - [x] 9.1 **angular**: push de `fix/ui-remediacion-wig-angular` (tip final 1282dd7) + PR #343 con descripción (resumen, áreas, testing, deuda de vendor del informe de re-auditoría); fusión squash con TODOS los checks verdes (incl. Sonar 0 issues) → main `e649960`; CI en main confirmada (push: Tests/CI/CodeQL/Security/SCA ✔; el cron diario `Imagen publicada` falló por 504 transitorio de Docker Hub, reencolado, no bloquea el merge)
 - [x] 9.2 **react**: push de `fix/ui-remediacion-wig-react` (tip final ff19c6d, incluye fix del spec Cypress obsoleto que mantenía Sonar en skipping) + PR #332; gate de fusión en verde (Codacy ESLint9, CodeQL, Sonar 0 abiertas, security) → main `3fd584a`; CI en main confirmada (todo ✔)
 - [x] 9.3 **vue3**: push de `fix/ui-remediacion-wig-vue3` (tip final c7e15eb) + PR #347; ídem gate en verde (Sonar 0 abiertas) → main `9ac7db2`; CI en main confirmada (todo ✔)
-- [ ] 9.4 **monorepo**: push + fusión del PR docs de la rama `docs/openspec-wig-remediacion-frontends` (propuesta del change, baseline F0, informes); tras cada merge de 9.1–9.3, actualizar punteros de submódulo al commit de `main` (`update-submodules.yml`) y dejar `./scripts/test-all.sh` en verde
+- [x] 9.4 **monorepo**: push + fusión del PR docs de la rama `docs/openspec-wig-remediacion-frontends` (propuesta del change, baseline F0, informes); tras cada merge de 9.1–9.3, actualizar punteros de submódulo al commit de `main` (`update-submodules.yml`) y dejar `./scripts/test-all.sh` en verde → #50 fusionado (`e10293f`) con punteros angular `e649960`, react `3fd584a`, vue3 `9ac7db2`; `./scripts/test-all.sh` 4/4 sobre el árbol fusionado
 
 ## Workflow follow-up
 
