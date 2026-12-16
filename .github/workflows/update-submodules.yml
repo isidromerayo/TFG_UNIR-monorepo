@@ -17,6 +17,13 @@ on:
     branches:
       - main
 
+# Varios merges simultáneos en los repos de submódulos disparan un
+# repository_dispatch por cada uno: serializar para que no compitan dos
+# pushes, y que el run encolado arranque con el main ya actualizado.
+concurrency:
+  group: update-submodules
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -29,6 +36,9 @@ jobs:
       - name: Checkout monorepo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # repository_dispatch fija GITHUB_SHA al main del momento del evento:
+          # pedir explícitamente la rama main para no partir de un commit viejo.
+          ref: main
           # Necesitamos el token aquí para poder hacer push
           token: ${{ secrets.GITHUB_TOKEN }}
           # Inicializa los submódulos durante el checkout
@@ -105,8 +115,17 @@ jobs:
             git commit -m "chore: auto-update submodules to latest versions" -m "[skip ci]"
           fi
           
-          git push
-          
+          # Otra ejecución (push/cron) pudo avanzar main durante el job:
+          # rebasar sobre el main recién descargado (FETCH_HEAD) y reintentar
+          # el push una vez. Si el cambio ya está aplicado, rebase lo omite.
+          git fetch origin main
+          git rebase FETCH_HEAD
+          if ! git push; then
+            git fetch origin main
+            git rebase FETCH_HEAD
+            git push
+          fi
+
           echo "✅ Submodules updated and pushed successfully"
       
       - name: No changes summary
