@@ -1,6 +1,12 @@
 # Plan: Remediación de hallazgos Codacy post-Web Interface Guidelines (frontends)
 
-**Creado:** 2026-12-15 · **Estado:** 📋 Pendiente · **Ámbito:** `angular/`, `react/`, `vue3/` + configuración Codacy
+**Creado:** 2026-12-15 · **Estado:** ✅ Ejecutado y verificado (2026-12-16) · **Ámbito:** `angular/`, `react/`, `vue3/` + configuración Codacy
+
+> **Resultado (2026-12-16):**
+> - **React**: PR [#335](https://github.com/isidromerayo/TFG_UNIR-react/pull/335) fusionada (squash `c1d0b6c`). Codacy PR: 0 issues, complejidad +4 (métrica), duplicación **−12**. Reanálisis de `main`: desaparecen los 3 MethodLength (\`HeaderComponent\` 70→18, \`CursoPage\` 52→35, \`Registro\` 53→26 NLOC; todos los métodos ≤ 50). Gates locales: lint, 30 suites/203 tests Jest con umbrales, 16 Cypress component, build.
+> - **Vue3**: PR [#351](https://github.com/isidromerayo/TFG_UNIR-vue3/pull/351) fusionada (squash `cc103ba`). Codacy PR: 0 issues (1 resuelto), duplicación **−13**. Reanálisis de `main`: desaparecen \`createRouter\` (84→5 NLOC) y el test de \`BusquedaComponent\` (52→<50). Gates locales: lint, type-check, 24 ficheros/148 tests Vitest, cobertura 93.75/88.4/86.02/93.63, 3 Cypress component, build.
+> - **§4 lockfile**: la Cloud CLI (\`ignore-rules\`) confirma que Codacy lee los ignores de \`.codacy.yaml\` (\`exclude_paths\`), no de la UI: se añadió \`pnpm-lock.yaml\` con PRs mínimas React [#336](https://github.com/isidromerayo/TFG_UNIR-react/pull/336), Vue3 [#352](https://github.com/isidromerayo/TFG_UNIR-vue3/pull/352) y Angular [#346](https://github.com/isidromerayo/TFG_UNIR-angular/pull/346) (Vue3 y Angular fusionadas; React pendiente de un check de SonarCloud al redactar).
+> - **Angular**: sin cambios de código, como estaba planificado (8 issues Medium BestPractice pre-existentes documentados, fuera de alcance).
 
 ## Contexto
 
@@ -147,10 +153,10 @@ consistencia.
 
 ## §4 — Configuración Codacy (3 repos)
 
-- Excluir `pnpm-lock.yaml` del análisis. La Cloud CLI no expone ignorar paths por patrón: es
-  operación de UI por repo (Project Settings → Analysis → Ignored paths, o exclusión de ficheros).
-  El org standard ya está desvinculado en los 3 frontends (AGENTS.md, 2026-11-22), no debería
-  bloquear. Elimina el issue Medium perpetuo de los tres repos.
+- Excluir `pnpm-lock.yaml` del análisis. **Mecanismo real**: los 3 frontends tienen `.codacy.yaml`
+  y la Cloud CLI (`ignore-rules`) avisa de que con fichero de configuración presente los ignores
+  salen de `exclude_paths` (no de la UI). Se añadió `- pnpm-lock.yaml` a `exclude_paths` junto a
+  `.github/workflows/**` en PRs mínimas por repo. Elimina el issue Medium perpetuo de los tres.
 - **No** silenciar duplicación/complejidad en test paths: se arreglan en código (Fase B).
   Reconsiderar solo si tras la remediación quedan clones estructurales inevitables.
 - Herramienta: `PATH=$HOME/.nvm/versions/node/v24.23.0/bin` +
