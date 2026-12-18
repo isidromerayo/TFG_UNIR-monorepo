@@ -14,8 +14,8 @@
 ## 3. Verificación integrada
 
 - [x] 3.1 PR del monorepo con branch + Conventional Commit y todos los checks verdes. Verificar: checks de la PR en verde (incl. `ci-simple.yml` ejecutando 24.24.0).
-- [ ] 3.2 Tras fusionar los cuatro PR: CI de `main` verde en angular, react, vue3 y monorepo. Verificar: `gh run list --branch main --limit 5` sin fallos en cada repo.
-- [ ] 3.3 Coherencia total: `grep -rn "24\.23\.0"` en workflows y `.nvmrc` de los cuatro repos da 0. Verificar con grep sobre los clones locales tras `git pull`.
+- [x] 3.2 Tras fusionar los cuatro PR: CI de `main` verde en angular, react, vue3 y monorepo. Verificar: `gh run list --branch main --limit 5` sin fallos en cada repo.
+- [x] 3.3 Coherencia total: `grep -rn "24\.23\.0"` en workflows y `.nvmrc` de los cuatro repos da 0. Verificar con grep sobre los clones locales tras `git pull`.
 
 ## Workflow follow-up
 
