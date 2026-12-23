@@ -144,7 +144,8 @@ make_fixture "$FIX"
 sed -i 's|upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7|upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5|' "$FIX/react/.github/workflows/security.yml"
 set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
 assert_rc 1 "$rc" "two codeql-action SHAs fail"
-assert_contains "$TMP/out.log" "react fija github/codeql-action a 2 SHA / 2 versión(es)" "two SHA message"
+assert_contains "$TMP/out.log" "react fija github/codeql-action con varios SHA/versiones" "two SHA message"
+assert_contains "$TMP/out.log" "versiones [v4.39.5 v4.39.7]" "conflicting versions listed"
 
 # --- Unpinned codeql-action reference ---
 FIX="$TMP/fix-unpinned"
@@ -185,6 +186,23 @@ sed -i 's|osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0|o
 set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
 assert_rc 1 "$rc" "workflow OSV pin mismatch fails"
 assert_contains "$TMP/out.log" "El pin de osv-scanner-action no es v2.8.0" "pin mismatch message"
+
+# --- Shared security action differs between repositories ---
+FIX="$TMP/fix-sharedmismatch"
+make_fixture "$FIX"
+sed -i 's|aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0|aquasecurity/trivy-action@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v0.35.0|' "$FIX/angular/.github/workflows/sca.yml"
+set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
+assert_rc 1 "$rc" "cross-repo shared action mismatch fails"
+assert_contains "$TMP/out.log" "Acción compartida aquasecurity/trivy-action con varias versiones/SHA entre repositorios" "shared action mismatch message"
+assert_contains "$TMP/out.log" "angular/.github/workflows/sca.yml: aquasecurity/trivy-action@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # v0.35.0" "shared action lists repo, file and version"
+
+# --- Shared security action missing in one repository ---
+FIX="$TMP/fix-sharedmissing"
+make_fixture "$FIX"
+sed -i '/anchore\/sbom-action/d; /syft-version:/d' "$FIX/vue3/.github/workflows/sca.yml"
+set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
+assert_rc 1 "$rc" "missing shared action in one repo fails"
+assert_contains "$TMP/out.log" "vue3 no fija referencias de anchore/sbom-action en .github/workflows" "missing shared action names repo and action"
 
 echo "---"
 echo "passed: $PASSES, failed: $FAILS"

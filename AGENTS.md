@@ -82,8 +82,11 @@ de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
   `# vX.Y.Z`.
 - `OSV_VERSION` del `.security-tools.env` de cada frontend coincide con el del monorepo, y
   `scripts/security-check.sh` no conserva literales de versión de OSV distintos.
+- Las acciones de seguridad compartidas (`codeql-action`, `osv-scanner-action`, `trivy-action`,
+  `anchore/sbom-action` y `anchore/scan-action`) tienen el mismo SHA y versión en los cuatro repos;
+  una deriva lista módulo, fichero y referencia.
 - Test offline de las guardas: `./scripts/tests/sca-audit-sast.test.sh` (fixtures en `mktemp -d`,
-  sin red; `passed: 21, failed: 0`).
+  sin red; `passed: 27, failed: 0`).
 
 Detalle en `docs/security/alignment-guards.md`.
 
