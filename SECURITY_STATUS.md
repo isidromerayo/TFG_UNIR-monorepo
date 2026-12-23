@@ -21,9 +21,9 @@
 | Proyecto | Gates y herramientas | CVE Lite CLI 1.50.0 (gate prod) | Baseline | Hallazgos `--all` (dev-only) |
 |---|---|---|---|---|
 | Backend | dependency-check + OSV + Trivy + Syft/Grype | No aplica (Maven) | — | — |
-| Angular | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 4 paquetes (11 advisories) + 67 higiene overrides |
-| React | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 5 paquetes (12 advisories) + 46 higiene overrides |
-| Vue3 | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 8 paquetes (15 advisories) + DM001 + PD002 |
+| Angular | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 2 paquetes dev-only medium (4 advisories) + 69 higiene overrides |
+| React | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 3 paquetes dev-only medium (5 advisories) + 34 higiene overrides |
+| Vue3 | `pnpm audit --prod`, OSV, Trivy `fs`, Syft/Grype | 0 hallazgos, exit 0 | 0 entradas | 5 paquetes dev-only medium (7 advisories) + DM001 + PD002 |
 
 - **Job nuevo** en `security.yml` de angular/react/vue3: `cve-lite` con
   `OWASP/cve-lite-cli@8081f6f9… # v1.50.0`, `version` desde `.security-tools.env`,
@@ -31,10 +31,11 @@
 - **Aceptaciones**: `.cve-lite/baseline.json` (0 entradas) + `docs/security/accepted-advisories.md`
   (0 entradas); `./scripts/check-accepted-advisories.sh` valida caducidad, parche OSV y cruce en ambos
   sentidos.
+- **CVE remediados (2026-12-23)**: `domutils` 4.1.2 y `parse5` 8.1.1 con overrides + patch de `isTag` para `cheerio`; el gate `SBOM + Grype (repositorio)` deja de fallar por `domutils@3.2.2`/`parse5@7.3.0/8.0.1`.
 - **Medición completa**: `<frontend>/docs/security/cve-lite-baseline.md`; guía:
   `<frontend>/docs/security/cve-lite-cli.md`.
 - **Límite conocido**: CVE Lite CLI 1.50.0 no lee el bloque `overrides` de `pnpm-workspace.yaml`
-  (Vue3, 40 overrides); la higiene completa de overrides requiere `node_modules` y se ejecuta en local.
+  (Vue3, 42 overrides); la higiene completa de overrides requiere `node_modules` y se ejecuta en local.
 
 ---
 
