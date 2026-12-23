@@ -9,6 +9,10 @@ Los repositorios angular, react y vue3 MUST mantener workflows equivalentes en e
 - **WHEN** se comparan las referencias `uses:` de angular, react y vue3
 - **THEN** toda acción presente en uno de los tres aparece en los otros dos con la misma versión, sin acciones desactualizadas o ausentes en un frontend respecto a los otros
 
+#### Scenario: Workflow SCA presente en los tres frontends
+- **WHEN** se listan los workflows de angular, react y vue3
+- **THEN** los tres incluyen un workflow `sca` con las mismas acciones de Syft y Grype y las mismas versiones fijadas
+
 #### Scenario: Mismos jobs en la CI principal
 - **WHEN** se comparan los jobs de `node.js.yml` en angular, react y vue3
 - **THEN** los tres declaran exactamente los jobs `lint` y `build`, y ninguno duplica pasos de test, Cypress o auditoría que ya residan en `tests.yml` o `security.yml`
