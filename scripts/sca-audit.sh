@@ -81,7 +81,7 @@ check_sca_versions() {
 
 check_sast_alignment() {
   local dir="$1" module="$2" wf="$1/.github/workflows/codeql.yml" drift=0
-  local expected lang refs pinned shas versions ver
+  local expected lang refs pinned shas versions sha_count ver_count ver
 
   case "$module" in
     backend) expected="java-kotlin actions" ;;
@@ -113,16 +113,73 @@ check_sast_alignment() {
     drift=1
   fi
 
-  shas=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40}' "$dir/.github/workflows" 2>/dev/null | sed 's/.*@//' | sort -u | wc -l)
-  versions=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | sed 's/.* # //' | sort -u | wc -l)
-  if [ "$shas" -gt 1 ] || [ "$versions" -gt 1 ]; then
-    echo "   ❌ $module fija github/codeql-action a $shas SHA / $versions versión(es); debe haber un único SHA y versión."
+  shas=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40}' "$dir/.github/workflows" 2>/dev/null | sed 's/.*@//' | sort -u | tr '\n' ' ')
+  versions=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | sed 's/.* # //' | sort -u | tr '\n' ' ')
+  sha_count=$(printf '%s\n' "$shas" | grep -oE '[0-9a-f]{40}' | wc -l)
+  ver_count=$(printf '%s\n' "$versions" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | wc -l)
+  if [ "$sha_count" -gt 1 ] || [ "$ver_count" -gt 1 ]; then
+    echo "   ❌ $module fija github/codeql-action con varios SHA/versiones: SHA [${shas% }] / versiones [${versions% }]."
     drift=1
   fi
 
   if [ "$drift" -eq 0 ]; then
-    ver=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | sed 's/.* # //' | sort -u)
+    ver="${versions% }"
     echo "   ✅ CodeQL alineado: lenguajes ($expected) y github/codeql-action $ver con un único SHA."
+  fi
+  return "$drift"
+}
+
+check_shared_actions_alignment() {
+  local drift=0 idx pattern label module dir matches m file match
+  local refs shas vers
+  local patterns=(
+    'github/codeql-action/[a-z-]+'
+    'google/osv-scanner-action/osv-scanner-action'
+    'aquasecurity/trivy-action'
+    'anchore/sbom-action'
+    'anchore/scan-action'
+  )
+  local labels=(
+    'github/codeql-action'
+    'google/osv-scanner-action'
+    'aquasecurity/trivy-action'
+    'anchore/sbom-action'
+    'anchore/scan-action'
+  )
+
+  for idx in "${!patterns[@]}"; do
+    pattern="${patterns[$idx]}"
+    label="${labels[$idx]}"
+    refs=()
+    for module in "${SUBMODULES[@]}"; do
+      dir="$ROOT/$module"
+      matches=$(grep -rHoE "${pattern}@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+" "$dir/.github/workflows" 2>/dev/null || true)
+      if [ -z "$matches" ]; then
+        echo "   ❌ $module no fija referencias de $label en .github/workflows."
+        drift=1
+        continue
+      fi
+      while IFS= read -r m; do
+        [ -n "$m" ] || continue
+        file="${m%%:*}"
+        match="${m#*:}"
+        refs+=("${file#"$ROOT"/}: $match")
+      done <<< "$matches"
+    done
+
+    if [ "${#refs[@]}" -gt 0 ]; then
+      shas=$(printf '%s\n' "${refs[@]}" | grep -oE '@[0-9a-f]{40}' | sed 's/.*@//' | sort -u | wc -l)
+      vers=$(printf '%s\n' "${refs[@]}" | grep -oE '# v[0-9]+\.[0-9]+\.[0-9]+' | sed 's/^# //' | sort -u | wc -l)
+      if [ "$shas" -gt 1 ] || [ "$vers" -gt 1 ]; then
+        echo "   ❌ Acción compartida $label con varias versiones/SHA entre repositorios:"
+        printf '      %s\n' "${refs[@]}"
+        drift=1
+      fi
+    fi
+  done
+
+  if [ "$drift" -eq 0 ]; then
+    echo "   ✅ Acciones de seguridad compartidas alineadas en los cuatro repositorios."
   fi
   return "$drift"
 }
@@ -263,9 +320,14 @@ for module in "${SUBMODULES[@]}"; do
   echo
 done
 
+if ! check_shared_actions_alignment; then
+  echo "❌ Acciones compartidas de seguridad desalineadas entre repositorios."
+  FAILS=$((FAILS + 1))
+fi
+
 echo "---"
 if [ "$FAILS" -gt 0 ]; then
-  echo "❌ $FAILS proyecto(s) con fallos SCA (ver arriba)."
+  echo "❌ $FAILS fallo(s) SCA (ver arriba)."
   exit 1
 fi
 

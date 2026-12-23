@@ -22,8 +22,13 @@ monorepo. Esta página resume qué comprueba tras el change `align-codeql-sca-co
      `javascript-typescript` y `actions` en `angular`, `react` y `vue3`;
    - todas las referencias `github/codeql-action/*` de los workflows están fijadas a un SHA de 40
      caracteres hexadecimales con comentario `# vX.Y.Z`;
-   - todas las referencias de un mismo repositorio comparten un único SHA y una única versión.
-5. **Gate local Grype**: escanea el SBOM de cada módulo con `--only-fixed --fail-on high` y falla
+   - todas las referencias de un mismo repositorio comparten un único SHA y una única versión; si hay
+     varias, el error lista los SHA y las versiones en conflicto.
+5. **Acciones de seguridad compartidas** (`check_shared_actions_alignment`): `github/codeql-action`,
+   `osv-scanner-action`, `aquasecurity/trivy-action`, `anchore/sbom-action` y `anchore/scan-action`
+   están presentes en los cuatro repositorios con el mismo SHA y versión; si un repositorio falta o
+   difiere, falla listando el módulo, el fichero y la referencia rezagada.
+6. **Gate local Grype**: escanea el SBOM de cada módulo con `--only-fixed --fail-on high` y falla
    ante `CRITICAL`/`HIGH` con parche.
 
 ## Ejecución local
@@ -39,12 +44,15 @@ Salida esperada por módulo cuando todo está alineado:
 ✅ Versiones fijadas desde .sca-tools.env: syft 1.57.2, grype 0.122.1 (…)
 ✅ Trivy 0.77.0 y OSV 2.8.0 fijados en dockerfile y workflows.
 ✅ CodeQL alineado: lenguajes (<lenguajes>) y github/codeql-action v4.39.7 con un único SHA.
+✅ Acciones de seguridad compartidas alineadas en los cuatro repositorios.
 ```
 
 El test offline cubre: fixture alineado, falta de `codeql.yml`, lenguaje esperado ausente, dos
-SHAs/versiones de `github/codeql-action` en un mismo repo, referencia sin pin, `OSV_VERSION` de
-proyecto distinto del monorepo, `OSV_VERSION` ausente, literal OSV obsoleto en
-`scripts/security-check.sh` y pin de `osv-scanner-action` desalineado.
+SHAs/versiones de `github/codeql-action` en un mismo repo (con la lista de versiones en conflicto),
+referencia sin pin, `OSV_VERSION` de proyecto distinto del monorepo, `OSV_VERSION` ausente, literal
+OSV obsoleto en `scripts/security-check.sh`, pin de `osv-scanner-action` desalineado, acción
+compartida con versión/SHA distinto entre repositorios (con repo/fichero en el mensaje) y acción
+compartida ausente en un módulo.
 
 ## Referencias
 
