@@ -35,7 +35,7 @@
 
 - [x] 5.1 Ejecutar `./scripts/sca-audit.sh`, `./scripts/cve-lite-audit.sh` y `./scripts/check-accepted-advisories.sh` desde el monorepo y verificar que los tres terminan con código 0
 - [x] 5.2 Comprobar el inventario final cruzado: los cuatro repos con `codeql.yml`, lenguajes esperados, OSV 2.8.0 fijado y una sola versión de `github/codeql-action` por repo, y verificar que ningún repositorio aparece en el listado de deriva del script
-- [ ] 5.3 Confirmar que todas las PRs implicadas (backend, angular, react, vue3, monorepo) tienen todos sus checks verdes, incluidos `Analyze (actions)` y `Analyze (java-kotlin)`, y verificar con `gh pr checks <n>` antes de fusionar
+- [x] 5.3 Confirmar que todas las PRs implicadas (backend, angular, react, vue3, monorepo) tienen todos sus checks verdes, incluidos `Analyze (actions)` y `Analyze (java-kotlin)`, y verificar con `gh pr checks <n>` antes de fusionar
 
 ## Workflow follow-up
 
