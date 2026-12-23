@@ -2,10 +2,10 @@
 
 ## 1. Cerrar el bloque OSV Scanner 2.8.0
 
-- [ ] 1.1 Abrir rama en el monorepo desde `main` y subir `OSV_VERSION=2.8.0` en `.security-tools.env`, y verificar con `grep '^OSV_VERSION' .security-tools.env` que el valor es 2.8.0
-- [ ] 1.2 Fusionar el grupo `actions-majors` de Sonar (angular #365, react #351, vue3 #367) tras `gh pr checks <n> --repo isidromerayo/<repo>` sin fallos ni pendientes
-- [ ] 1.3 Añadir a las cuatro PRs `actions-minors` (backend #239, angular #364, react #350, vue3 #366) la actualización de la URL de instalación de `scripts/security-check.sh` a v2.8.0, y verificar que `grep -rn "v2.7.1" <repo>/scripts/security-check.sh` no devuelve nada
-- [ ] 1.4 Fusionar las cuatro PRs `actions-minors` y verificar con `gh pr view <n> --json state` que las cuatro figuran `MERGED`
+- [x] 1.1 Abrir rama en el monorepo desde `main` y subir `OSV_VERSION=2.8.0` en `.security-tools.env`, y verificar con `grep '^OSV_VERSION' .security-tools.env` que el valor es 2.8.0
+- [x] 1.2 Fusionar el grupo `actions-majors` de Sonar (angular #365, react #351, vue3 #367) tras `gh pr checks <n> --repo isidromerayo/<repo>` sin fallos ni pendientes
+- [x] 1.3 Añadir a las cuatro PRs `actions-minors` (backend #239, angular #364, react #350, vue3 #366) la actualización de la URL de instalación de `scripts/security-check.sh` a v2.8.0, y verificar que `grep -rn "v2.7.1" <repo>/scripts/security-check.sh` no devuelve nada
+- [x] 1.4 Fusionar las cuatro PRs `actions-minors` y verificar con `gh pr view <n> --json state` que las cuatro figuran `MERGED`
 - [ ] 1.5 Fusionar el PR del monorepo con `OSV_VERSION` y los punteros de submódulo actualizados, y verificar que `./scripts/sca-audit.sh` imprime `Trivy 0.77.0 y OSV 2.8.0 fijados en dockerfile y workflows` para los cuatro módulos
 
 ## 2. CodeQL en el backend
