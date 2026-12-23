@@ -74,6 +74,21 @@ Las versiones de Trivy y OSV viven en `.security-tools.env` (fuente única para
 CI y scripts locales). `.security-tools.env`, `.github/workflows/trivy.dockerfile` y los workflows
 de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
 
+Los tres frontends tienen además su propio `.security-tools.env` con
+`CVE_LITE_VERSION=1.50.0` (el backend no aplica: CVE Lite CLI no lee Maven). El
+gate local de CVE Lite CLI (`--prod-only --fail-on high` sobre `.cve-lite/baseline.json`)
+y la comprobación de que las cuatro declaraciones de versión coinciden se ejecutan con:
+
+```bash
+./scripts/cve-lite-audit.sh          # versiones + gate local de angular/react/vue3
+./scripts/cve-lite-audit.sh --versions-only
+```
+
+Requiere `pnpm`, `jq` y `node_modules` instalado para la auditoría completa de overrides
+(en CI sin `node_modules` las reglas OA004/OA006/OA008/OA009 quedan fuera). Detalle del
+gate, baseline y límites: `<frontend>/docs/security/cve-lite-cli.md` y
+`<frontend>/docs/security/cve-lite-baseline.md`.
+
 ### Auditoría de Accesibilidad (pa11y)
 Ejecuta pa11y (WCAG2AA) en los 3 frontends y genera informes comparativos (advisory, no falla por hallazgos):
 ```bash
@@ -92,6 +107,11 @@ parcheada publicada. Antes de dar por buena una iteración, revísalos:
 Falla si algún advisory aceptado ya tiene parche: entonces se sube la dependencia y se retira el
 silencio (`ignoreCves`, lista `ACCEPTED` del gate, dismissal de Dependabot, supresión de
 dependency-check) en el proyecto correspondiente, borrando la entrada del registro.
+
+En los frontends el script valida además `.cve-lite/baseline.json`: `expires` vencido (aviso
+14 días antes), advisory ya parcheado en OSV, entrada sin `reason`/`expires` y desalineación
+baseline ↔ `docs/security/accepted-advisories.md` en ambos sentidos. Toda entrada del baseline
+lleva `reason` y `expires`; nunca se acepta un CVE con parche publicado.
 
 ## 🔄 Flujo de Trabajo Recomendado para Agentes
 
