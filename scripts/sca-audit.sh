@@ -79,8 +79,56 @@ check_sca_versions() {
   return "$drift"
 }
 
+check_sast_alignment() {
+  local dir="$1" module="$2" wf="$1/.github/workflows/codeql.yml" drift=0
+  local expected lang refs pinned shas versions ver
+
+  case "$module" in
+    backend) expected="java-kotlin actions" ;;
+    angular|react|vue3) expected="javascript-typescript actions" ;;
+    *)
+      echo "   ❌ $module: lenguajes CodeQL esperados no definidos para este módulo."
+      return 1 ;;
+  esac
+
+  if [ ! -f "$wf" ]; then
+    echo "   ❌ Falta $module/.github/workflows/codeql.yml."
+    return 1
+  fi
+
+  for lang in $expected; do
+    if ! grep -qE "language:[[:space:]]*['\"]?${lang}['\"]?[[:space:]]*$" "$wf"; then
+      echo "   ❌ $module/codeql.yml no incluye el lenguaje $lang."
+      drift=1
+    fi
+  done
+
+  refs=$(grep -rhoE 'github/codeql-action/[a-z-]+@[^[:space:]]+' "$dir/.github/workflows" 2>/dev/null | wc -l)
+  pinned=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | wc -l)
+  if [ "$refs" -eq 0 ]; then
+    echo "   ❌ $module no usa github/codeql-action en .github/workflows."
+    drift=1
+  elif [ "$pinned" -ne "$refs" ]; then
+    echo "   ❌ $module tiene referencias a github/codeql-action sin SHA de 40 y comentario # vX.Y.Z."
+    drift=1
+  fi
+
+  shas=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40}' "$dir/.github/workflows" 2>/dev/null | sed 's/.*@//' | sort -u | wc -l)
+  versions=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | sed 's/.* # //' | sort -u | wc -l)
+  if [ "$shas" -gt 1 ] || [ "$versions" -gt 1 ]; then
+    echo "   ❌ $module fija github/codeql-action a $shas SHA / $versions versión(es); debe haber un único SHA y versión."
+    drift=1
+  fi
+
+  if [ "$drift" -eq 0 ]; then
+    ver=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' "$dir/.github/workflows" 2>/dev/null | sed 's/.* # //' | sort -u)
+    echo "   ✅ CodeQL alineado: lenguajes ($expected) y github/codeql-action $ver con un único SHA."
+  fi
+  return "$drift"
+}
+
 check_security_tools() {
-  local dir="$1" drift=0 tver tdig osv lv lov
+  local dir="$1" module="$2" drift=0 tver tdig osv proj_osv lit lv lov
 
   if [ ! -f "$ROOT/.security-tools.env" ]; then
     echo "   ❌ Falta .security-tools.env en la raíz del monorepo."
@@ -117,6 +165,27 @@ check_security_tools() {
     drift=1
   fi
 
+  if [ -f "$dir/.security-tools.env" ]; then
+    proj_osv=$(sed -n 's/^OSV_VERSION=//p' "$dir/.security-tools.env" | tail -1 | tr -d '[:space:]\r')
+    if [ -z "$proj_osv" ]; then
+      echo "   ❌ .security-tools.env de $module no define OSV_VERSION."
+      drift=1
+    elif [ "$proj_osv" != "$osv" ]; then
+      echo "   ❌ OSV_VERSION=$proj_osv en $module/.security-tools.env ≠ $osv de .security-tools.env del monorepo."
+      drift=1
+    fi
+  fi
+
+  if [ -f "$dir/scripts/security-check.sh" ]; then
+    while read -r lit; do
+      [ -n "$lit" ] || continue
+      if [ "$lit" != "$osv" ]; then
+        echo "   ❌ Literal OSV v$lit en $module/scripts/security-check.sh ≠ $osv de OSV_VERSION."
+        drift=1
+      fi
+    done < <(grep -oE 'osv-scanner/releases/download/v[0-9]+\.[0-9]+\.[0-9]+' "$dir/scripts/security-check.sh" 2>/dev/null | sed 's#.*/v##' | sort -u)
+  fi
+
   if command -v trivy >/dev/null 2>&1; then
     lv="$(trivy --version 2>/dev/null | awk '/^Version:/{print $2; exit}')"
     [ "$lv" = "$tver" ] || echo "   ⚠️  trivy local $lv ≠ $tver (aviso, no falla)."
@@ -151,8 +220,13 @@ for module in "${SUBMODULES[@]}"; do
     continue
   fi
 
-  if ! check_security_tools "$dir"; then
+  if ! check_security_tools "$dir" "$module"; then
     echo "   ❌ $module: Trivy/OSV no están alineados con .security-tools.env."
+    FAILS=$((FAILS + 1))
+  fi
+
+  if ! check_sast_alignment "$dir" "$module"; then
+    echo "   ❌ $module: CodeQL no está alineado (codeql.yml, lenguajes o versión única)."
     FAILS=$((FAILS + 1))
   fi
 

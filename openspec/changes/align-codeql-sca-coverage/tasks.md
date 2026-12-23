@@ -26,15 +26,15 @@
 
 ## 4. Guardas anti-drift en el monorepo
 
-- [ ] 4.1 Añadir `check_sast_alignment()` a `scripts/sca-audit.sh` que exija `codeql.yml` con los lenguajes esperados por módulo y un único SHA de `github/codeql-action` por repo, y verificar que `./scripts/sca-audit.sh` falla cuando se simula un pin distinto y pasa con los repos reales
-- [ ] 4.2 Extender la comprobación de OSV en `scripts/sca-audit.sh` para exigir que `OSV_VERSION` del submódulo coincida con el del monorepo, y verificar que el script señalaba el módulo con literales desactualizados
-- [ ] 4.3 Crear `scripts/tests/sca-audit-sast.test.sh` con fixtures offline al estilo de `scripts/tests/cve-lite-scripts.test.sh` (sin red, `mktemp -d`), y verificar que ejecutado directamente devuelve `failed: 0`
-- [ ] 4.4 Documentar las guardas en `docs/` del monorepo y en `AGENTS.md` (qué comprueba `sca-audit.sh` tras este change), y verificar que las rutas y comandos citados existen tal cual
+- [x] 4.1 Añadir `check_sast_alignment()` a `scripts/sca-audit.sh` que exija `codeql.yml` con los lenguajes esperados por módulo y un único SHA de `github/codeql-action` por repo, y verificar que `./scripts/sca-audit.sh` falla cuando se simula un pin distinto y pasa con los repos reales
+- [x] 4.2 Extender la comprobación de OSV en `scripts/sca-audit.sh` para exigir que `OSV_VERSION` del submódulo coincida con el del monorepo, y verificar que el script señalaba el módulo con literales desactualizados
+- [x] 4.3 Crear `scripts/tests/sca-audit-sast.test.sh` con fixtures offline al estilo de `scripts/tests/cve-lite-scripts.test.sh` (sin red, `mktemp -d`), y verificar que ejecutado directamente devuelve `failed: 0`
+- [x] 4.4 Documentar las guardas en `docs/` del monorepo y en `AGENTS.md` (qué comprueba `sca-audit.sh` tras este change), y verificar que las rutas y comandos citados existen tal cual
 
 ## 5. Verificación de integración
 
-- [ ] 5.1 Ejecutar `./scripts/sca-audit.sh`, `./scripts/cve-lite-audit.sh` y `./scripts/check-accepted-advisories.sh` desde el monorepo y verificar que los tres terminan con código 0
-- [ ] 5.2 Comprobar el inventario final cruzado: los cuatro repos con `codeql.yml`, lenguajes esperados, OSV 2.8.0 fijado y una sola versión de `github/codeql-action` por repo, y verificar que ningún repositorio aparece en el listado de deriva del script
+- [x] 5.1 Ejecutar `./scripts/sca-audit.sh`, `./scripts/cve-lite-audit.sh` y `./scripts/check-accepted-advisories.sh` desde el monorepo y verificar que los tres terminan con código 0
+- [x] 5.2 Comprobar el inventario final cruzado: los cuatro repos con `codeql.yml`, lenguajes esperados, OSV 2.8.0 fijado y una sola versión de `github/codeql-action` por repo, y verificar que ningún repositorio aparece en el listado de deriva del script
 - [ ] 5.3 Confirmar que todas las PRs implicadas (backend, angular, react, vue3, monorepo) tienen todos sus checks verdes, incluidos `Analyze (actions)` y `Analyze (java-kotlin)`, y verificar con `gh pr checks <n>` antes de fusionar
 
 ## Workflow follow-up

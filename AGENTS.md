@@ -67,15 +67,28 @@ fijadas en su `.sca-tools.env`, y falla si Grype detecta CRITICAL/HIGH con parch
 ./scripts/sca-audit.sh
 ```
 Requiere `syft`, `grype` y `jq` en el `PATH`. Los scripts `security-check.sh` de
-cada proyecto usan además `osv-scanner` (versión fijada, `2.7.1`) si está
+cada proyecto usan además `osv-scanner` (versión fijada, `2.8.0`) si está
 instalado.
 
 Las versiones de Trivy y OSV viven en `.security-tools.env` (fuente única para
 CI y scripts locales). `.security-tools.env`, `.github/workflows/trivy.dockerfile` y los workflows
 de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
 
+`sca-audit.sh` comprueba además:
+
+- CodeQL alineado por módulo: existe `.github/workflows/codeql.yml` con los lenguajes esperados
+  (`java-kotlin` + `actions` en backend; `javascript-typescript` + `actions` en los frontends), y
+  todas las referencias `github/codeql-action/*` están fijadas a un único SHA de 40 caracteres con
+  `# vX.Y.Z`.
+- `OSV_VERSION` del `.security-tools.env` de cada frontend coincide con el del monorepo, y
+  `scripts/security-check.sh` no conserva literales de versión de OSV distintos.
+- Test offline de las guardas: `./scripts/tests/sca-audit-sast.test.sh` (fixtures en `mktemp -d`,
+  sin red; `passed: 21, failed: 0`).
+
+Detalle en `docs/security/alignment-guards.md`.
+
 Los tres frontends tienen además su propio `.security-tools.env` con
-`CVE_LITE_VERSION=1.50.0` (el backend no aplica: CVE Lite CLI no lee Maven). El
+`CVE_LITE_VERSION=1.50.0` y `OSV_VERSION=2.8.0` (el backend no aplica: CVE Lite CLI no lee Maven). El
 gate local de CVE Lite CLI (`--prod-only --fail-on high` sobre `.cve-lite/baseline.json`)
 y la comprobación de que las cuatro declaraciones de versión coinciden se ejecutan con:
 
