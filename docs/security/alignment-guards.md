@@ -35,8 +35,14 @@ monorepo. Esta página resume qué comprueba tras el change `align-codeql-sca-co
 
 ```bash
 ./scripts/sca-audit.sh                    # auditoría completa (requiere syft, grype, jq)
+./scripts/sca-audit.sh --check-alignment  # solo versiones/pines y acciones compartidas (sin SBOM/Grype)
 ./scripts/tests/sca-audit-sast.test.sh    # test offline de las guardas (mktemp -d, sin red)
 ```
+
+El workflow `.github/workflows/alignment-guards.yml` ejecuta el test offline y
+`./scripts/sca-audit.sh --check-alignment` en `pull_request`, `push` a `main`/`develop` y
+diariamente, para detectar derivas entre los cuatro repositorios sin depender de ejecuciones
+manuales.
 
 Salida esperada por módulo cuando todo está alineado:
 
@@ -51,8 +57,8 @@ El test offline cubre: fixture alineado, falta de `codeql.yml`, lenguaje esperad
 SHAs/versiones de `github/codeql-action` en un mismo repo (con la lista de versiones en conflicto),
 referencia sin pin, `OSV_VERSION` de proyecto distinto del monorepo, `OSV_VERSION` ausente, literal
 OSV obsoleto en `scripts/security-check.sh`, pin de `osv-scanner-action` desalineado, acción
-compartida con versión/SHA distinto entre repositorios (con repo/fichero en el mensaje) y acción
-compartida ausente en un módulo.
+compartida con versión/SHA distinto entre repositorios (con repo/fichero en el mensaje), acción
+compartida ausente en un módulo y el modo `--check-alignment` sin syft/grype instalados.
 
 ## Referencias
 

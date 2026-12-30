@@ -135,7 +135,7 @@ pnpm dev
 
 ### Actualización Automática ⭐
 
-Los submodules se actualizan **automáticamente cada 6 horas** mediante GitHub Actions.
+Los submodules se actualizan automáticamente al hacer push a `main` en cualquiera de los cuatro repositorios: cada uno envía un `repository_dispatch` (`submodule-updated`) a este monorepo, que actualiza los punteros. Como respaldo, GitHub Actions también revisa y actualiza los submodules **cada 6 horas**.
 
 También puedes disparar una actualización manual:
 1. Ve a la pestaña **Actions** en GitHub
@@ -310,6 +310,7 @@ Ver [SECURITY_STATUS.md](./SECURITY_STATUS.md) para el estado actual de segurida
 El proyecto incluye GitHub Actions para:
 - Tests automatizados (con pnpm en los frontends y Maven en el backend)
 - Análisis de seguridad multi-herramienta (Trivy, pnpm audit)
+- Guardas de alineación SCA/CodeQL entre los cuatro repositorios (`alignment-guards.yml`)
 - Type checking (TypeScript)
 - Build verification
 - Dependency checking (Dependabot)

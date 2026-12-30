@@ -122,6 +122,13 @@ assert_contains "$TMP/out.log" "CodeQL alineado: lenguajes (javascript-typescrip
 assert_contains "$TMP/out.log" "github/codeql-action v4.39.7 con un único SHA" "single codeql-action version and SHA"
 assert_contains "$TMP/out.log" "✅ Auditoría SCA OK en 4 proyecto(s)" "four modules pass"
 
+# --- Alignment-only mode does not require syft/grype ---
+FIX="$TMP/fix-alignment-only"
+make_fixture "$FIX"
+set +e; PATH="/usr/bin:/bin" "$FIX/scripts/sca-audit.sh" --check-alignment > "$TMP/out.log" 2>&1; rc=$?; set -e
+assert_rc 0 "$rc" "alignment-only mode passes without syft/grype"
+assert_contains "$TMP/out.log" "SBOM/Grype omitidos (--check-alignment)" "alignment-only skips SBOM/Grype"
+
 # --- Missing codeql.yml ---
 FIX="$TMP/fix-nocodeql"
 make_fixture "$FIX"
