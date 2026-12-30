@@ -83,6 +83,11 @@ jobs:
           echo "📊 Updated submodule status:"
           git submodule status
 
+      - name: Check SCA and CodeQL alignment
+        run: |
+          bash scripts/tests/sca-audit-sast.test.sh
+          bash scripts/sca-audit.sh --check-alignment
+
       - name: Check for changes
         id: check_changes
         run: |

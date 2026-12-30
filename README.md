@@ -135,7 +135,7 @@ pnpm dev
 
 ### Actualización Automática ⭐
 
-Los submodules se actualizan automáticamente al hacer push a `main` en cualquiera de los cuatro repositorios: cada uno envía un `repository_dispatch` (`submodule-updated`) a este monorepo, que actualiza los punteros. Como respaldo, GitHub Actions también revisa y actualiza los submodules **cada 6 horas**.
+Los submodules se actualizan automáticamente al hacer push a `main` en cualquiera de los cuatro repositorios: cada uno envía un `repository_dispatch` (`submodule-updated`) a este monorepo, que actualiza los punteros. Como respaldo, GitHub Actions también revisa y actualiza los submodules **cada 6 horas**. Antes de commitear los punteros, el workflow ejecuta las guardas de alineación SCA/CodeQL (`scripts/tests/sca-audit-sast.test.sh` y `scripts/sca-audit.sh --check-alignment`).
 
 También puedes disparar una actualización manual:
 1. Ve a la pestaña **Actions** en GitHub

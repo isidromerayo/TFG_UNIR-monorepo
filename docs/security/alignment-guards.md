@@ -42,7 +42,9 @@ monorepo. Esta página resume qué comprueba tras el change `align-codeql-sca-co
 El workflow `.github/workflows/alignment-guards.yml` ejecuta el test offline y
 `./scripts/sca-audit.sh --check-alignment` en `pull_request`, `push` a `main`/`develop` y
 diariamente, para detectar derivas entre los cuatro repositorios sin depender de ejecuciones
-manuales.
+manuales. Además, `update-submodules.yml` ejecuta esas mismas guardas antes de commitear los
+punteros actualizados de los submódulos (sus commits llevan `[skip ci]`, por lo que no disparan
+`alignment-guards.yml`).
 
 Salida esperada por módulo cuando todo está alineado:
 
