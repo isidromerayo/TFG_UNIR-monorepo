@@ -42,7 +42,7 @@ Salida esperada por módulo cuando todo está alineado:
 
 ```text
 ✅ Versiones fijadas desde .sca-tools.env: syft 1.57.2, grype 0.122.1 (…)
-✅ Trivy 0.77.0 y OSV 2.8.0 fijados en dockerfile y workflows.
+✅ Trivy 0.77.0 y OSV 2.8.1 fijados en dockerfile y workflows.
 ✅ CodeQL alineado: lenguajes (<lenguajes>) y github/codeql-action v4.39.7 con un único SHA.
 ✅ Acciones de seguridad compartidas alineadas en los cuatro repositorios.
 ```

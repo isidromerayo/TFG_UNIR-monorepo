@@ -67,7 +67,7 @@ fijadas en su `.sca-tools.env`, y falla si Grype detecta CRITICAL/HIGH con parch
 ./scripts/sca-audit.sh
 ```
 Requiere `syft`, `grype` y `jq` en el `PATH`. Los scripts `security-check.sh` de
-cada proyecto usan además `osv-scanner` (versión fijada, `2.8.0`) si está
+cada proyecto usan además `osv-scanner` (versión fijada, `2.8.1`) si está
 instalado.
 
 Las versiones de Trivy y OSV viven en `.security-tools.env` (fuente única para
@@ -91,7 +91,7 @@ de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
 Detalle en `docs/security/alignment-guards.md`.
 
 Los tres frontends tienen además su propio `.security-tools.env` con
-`CVE_LITE_VERSION=1.50.0` y `OSV_VERSION=2.8.0` (el backend no aplica: CVE Lite CLI no lee Maven). El
+`CVE_LITE_VERSION=1.50.0` y `OSV_VERSION=2.8.1` (el backend no aplica: CVE Lite CLI no lee Maven). El
 gate local de CVE Lite CLI (`--prod-only --fail-on high` sobre `.cve-lite/baseline.json`)
 y la comprobación de que las cuatro declaraciones de versión coinciden se ejecutan con:
 

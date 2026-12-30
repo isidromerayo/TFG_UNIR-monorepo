@@ -38,7 +38,7 @@ echo "Version: 0.77.0"
 SH
 cat > "$FAKEBIN/osv-scanner" <<'SH'
 #!/usr/bin/env bash
-echo "osv-scanner version: 2.8.0"
+echo "osv-scanner version: 2.8.1"
 SH
 chmod +x "$FAKEBIN/syft" "$FAKEBIN/grype" "$FAKEBIN/trivy" "$FAKEBIN/osv-scanner"
 
@@ -49,7 +49,7 @@ make_fixture() {
   cat > "$root/.security-tools.env" <<'ENV'
 TRIVY_VERSION=0.77.0
 TRIVY_DIGEST=sha256:deadbeef
-OSV_VERSION=2.8.0
+OSV_VERSION=2.8.1
 ENV
   cat > "$root/.github/workflows/trivy.dockerfile" <<'DOCKER'
 FROM docker.io/aquasec/trivy:0.77.0@sha256:deadbeef
@@ -75,7 +75,7 @@ jobs:
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           version: 'v0.77.0'
-      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
 YAML
     cat > "$root/$m/scripts/security-check.sh" <<'SH'
 #!/usr/bin/env bash
@@ -86,7 +86,7 @@ SH
       langs=$'        - language: java-kotlin\n          build-mode: manual\n        - language: actions\n          build-mode: none'
     else
       langs=$'        - language: javascript-typescript\n          build-mode: none\n        - language: actions\n          build-mode: none'
-      printf 'CVE_LITE_VERSION=1.50.0\nOSV_VERSION=2.8.0\n' > "$root/$m/.security-tools.env"
+      printf 'CVE_LITE_VERSION=1.50.0\nOSV_VERSION=2.8.1\n' > "$root/$m/.security-tools.env"
       cat > "$root/$m/.github/workflows/security.yml" <<'YAML'
 jobs:
   sarif:
@@ -161,7 +161,7 @@ make_fixture "$FIX"
 printf 'CVE_LITE_VERSION=1.50.0\nOSV_VERSION=2.7.1\n' > "$FIX/angular/.security-tools.env"
 set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
 assert_rc 1 "$rc" "project OSV_VERSION mismatch fails"
-assert_contains "$TMP/out.log" "OSV_VERSION=2.7.1 en angular/.security-tools.env ≠ 2.8.0" "project OSV mismatch message"
+assert_contains "$TMP/out.log" "OSV_VERSION=2.7.1 en angular/.security-tools.env ≠ 2.8.1" "project OSV mismatch message"
 
 # --- Project .security-tools.env exists but lacks OSV_VERSION ---
 FIX="$TMP/fix-noosvkey"
@@ -182,10 +182,10 @@ assert_contains "$TMP/out.log" "Literal OSV v2.7.1 en vue3/scripts/security-chec
 # --- Workflow OSV pin does not match monorepo OSV_VERSION ---
 FIX="$TMP/fix-pinmismatch"
 make_fixture "$FIX"
-sed -i 's|osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0|osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1|' "$FIX/angular/.github/workflows/sca.yml"
+sed -i 's|osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1|osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1|' "$FIX/angular/.github/workflows/sca.yml"
 set +e; run_fixture "$FIX" "$TMP/out.log"; rc=$?; set -e
 assert_rc 1 "$rc" "workflow OSV pin mismatch fails"
-assert_contains "$TMP/out.log" "El pin de osv-scanner-action no es v2.8.0" "pin mismatch message"
+assert_contains "$TMP/out.log" "El pin de osv-scanner-action no es v2.8.1" "pin mismatch message"
 
 # --- Shared security action differs between repositories ---
 FIX="$TMP/fix-sharedmismatch"
