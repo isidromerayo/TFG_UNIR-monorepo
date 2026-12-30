@@ -6,10 +6,19 @@
 # versiones declaradas en su .sca-tools.env. Falla si a algún proyecto le
 # falta el fichero de versiones o si Grype encuentra CRITICAL/HIGH con parche.
 #
-# Uso: ./scripts/sca-audit.sh
-# Requiere: bash, syft, grype, jq
+# Uso: ./scripts/sca-audit.sh [--check-alignment]
+#   --check-alignment: valida versiones, pines y acciones compartidas sin
+#                      generar SBOM ni ejecutar Grype (no requiere syft/grype)
+# Requiere: bash, syft, grype, jq (solo modo completo)
 #
 set -uo pipefail
+
+CHECK_ALIGNMENT_ONLY=0
+case "${1:-}" in
+  --check-alignment) CHECK_ALIGNMENT_ONLY=1 ;;
+  "") ;;
+  *) echo "Uso: $0 [--check-alignment]" >&2; exit 2 ;;
+esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SUBMODULES=(backend angular react vue3)
@@ -288,6 +297,11 @@ for module in "${SUBMODULES[@]}"; do
   fi
 
   CHECKED=$((CHECKED + 1))
+  if [ "$CHECK_ALIGNMENT_ONLY" -eq 1 ]; then
+    echo "   ⏭️  SBOM/Grype omitidos (--check-alignment)."
+    echo
+    continue
+  fi
   # shellcheck disable=SC1090
   ( . "$envfile"
     cd "$dir" || exit 1

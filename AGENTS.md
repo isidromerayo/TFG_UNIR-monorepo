@@ -54,6 +54,9 @@ Sincroniza todos los submódulos con sus ramas remotas:
 ```bash
 ./scripts/update-all.sh
 ```
+Los cuatro repos (backend, angular, react y vue3) notifican al monorepo mediante
+`repository_dispatch` (`submodule-updated`) en cada push a `main`; `update-submodules.yml` actualiza
+los punteros y mantiene un cron cada 6 horas como respaldo.
 
 ### Auditoría de Seguridad
 Ejecuta un análisis de seguridad en todos los proyectos:
@@ -86,7 +89,8 @@ de los cuatro repos deben coincidir; no se usa `:latest` en ninguna imagen.
   `anchore/sbom-action` y `anchore/scan-action`) tienen el mismo SHA y versión en los cuatro repos;
   una deriva lista módulo, fichero y referencia.
 - Test offline de las guardas: `./scripts/tests/sca-audit-sast.test.sh` (fixtures en `mktemp -d`,
-  sin red; `passed: 27, failed: 0`).
+  sin red; `passed: 29, failed: 0`). El workflow `.github/workflows/alignment-guards.yml` ejecuta
+  ese test y `./scripts/sca-audit.sh --check-alignment` en PRs, push y de forma diaria.
 
 Detalle en `docs/security/alignment-guards.md`.
 

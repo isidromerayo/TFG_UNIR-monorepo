@@ -1,0 +1,30 @@
+name: SCA and CodeQL Alignment Guards
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  alignment:
+    name: SCA + CodeQL alignment
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout monorepo with submodules
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        submodules: recursive
+
+    - name: Offline alignment guard tests
+      run: bash scripts/tests/sca-audit-sast.test.sh
+
+    - name: Check SCA and CodeQL version alignment
+      run: bash scripts/sca-audit.sh --check-alignment
